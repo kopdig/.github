@@ -1,141 +1,153 @@
 # KOPDIG
 
-> Sistem manajemen koperasi siswa digital untuk web, desktop, dan mobile. Ketiganya berbagi satu backend dan satu database PostgreSQL.
+> Sistem manajemen koperasi siswa digital untuk web, desktop, dan mobile. Ketiganya berbagi backend API dan database PostgreSQL; backend menjadi source of truth untuk data dan business rule.
 
 [![Web](https://img.shields.io/badge/Web-Next.js%2016-000?logo=next.js)](https://github.com/kopdig/kopdig-web)
-[![Desktop](https://img.shields.io/badge/Desktop-Electron%2044-512BD4?logo=electron)](https://github.com/kopdig/kopdig-desktop)
-[![Mobile](https://img.shields.io/badge/Mobile-Flutter-61DAFB?logo=flutter)](https://github.com/kopdig/kopdig-mobile)
-[![Backend](https://img.shields.io/badge/Backend-ElysiaJS%20%2B%20Bun-green?logo=bun)](https://github.com/kopdig/kopdig-backend)
+[![Desktop](https://img.shields.io/badge/Desktop%20POS-Electron%2044-47848F?logo=electron)](https://github.com/kopdig/kopdig-desktop)
+[![Mobile](https://img.shields.io/badge/Mobile-Flutter-02569B?logo=flutter)](https://github.com/kopdig/kopdig-mobile)
+[![Backend](https://img.shields.io/badge/Backend-ElysiaJS%20%2B%20Bun-fff?logo=bun)](https://github.com/kopdig/kopdig-backend)
 [![License](https://img.shields.io/badge/License-Proprietary-red)](LICENSE)
 
-## Ringkasan platform
+## Ringkasan Platform
 
-| Platform | Framework / Stack                      | Bahasa     | Status                | Fitur utama                                                       | Repository                                                         |
-| -------- | -------------------------------------- | ---------- | --------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------ |
-| Web      | Next.js 16 App Router + Tailwind CSS 4 | TypeScript | Fondasi jalan         | Kasir, auth, cart, design system, Docker ready                    | [kopdig-web](https://github.com/kopdig/kopdig-web)                 |
-| Desktop  | Electron 44 + React 19 + Vite 7        | TypeScript | Scaffold              | Struktur IPC aman, context isolation, API layer boundary reserved | [kopdig-desktop](https://github.com/kopdig/kopdig-desktop)         |
-| Mobile   | Flutter (default template)             | Dart       | Kosong                | Belum ada fitur, masih skeleton starter                           | [kopdig-mobile](https://github.com/kopdig/kopdig-mobile)           |
-| Backend  | ElysiaJS + Bun + Supabase Postgres     | TypeScript | Siap dipakai          | Auth, produk, shift, transaksi, ledger, laporan, OTP, audit logs  | [kopdig-backend](https://github.com/kopdig/kopdig-backend)         |
-| E2E      | Playwright + Bun                       | TypeScript | Jalan (web + desktop) | Smoke test Chromium/Firefox/WebKit, desktop dev+packaged          | [kopdig-e2e-testing](https://github.com/kopdig/kopdig-e2e-testing) |
+| Platform    | Framework / Stack                                 | Bahasa     | Status                                                                                                     | Fitur utama                                                                                                                                      | Repository                                                         |
+| ----------- | ------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| Web         | Next.js 16 App Router + React 19 + Tailwind CSS 4 | TypeScript | Fondasi dashboard tersedia; API integration menunggu contract                                              | Dashboard Admin v1: sales/stock summary, catalog, stock movements, basic reports. Route `/cashier` adalah local prototype, bukan production POS. | [kopdig-web](https://github.com/kopdig/kopdig-web)                 |
+| Desktop POS | Electron 44 + React 19 + Vite 7                   | TypeScript | Fondasi aplikasi tersedia; business feature masih dalam pengembangan                                       | Offline-first POS, local SQLite, barcode scanner, receipt printer, operasi shift                                                                 | [kopdig-desktop](https://github.com/kopdig/kopdig-desktop)         |
+| Mobile      | Flutter                                           | Dart       | Struktur Flutter tersedia; fitur monitoring masih dalam pengembangan                                       | Portable stock dan report monitoring                                                                                                             | [kopdig-mobile](https://github.com/kopdig/kopdig-mobile)           |
+| Backend     | ElysiaJS + Bun + PostgreSQL + Drizzle ORM         | TypeScript | API dan database schema tersedia; integration/deployment detail tetap ikuti contract dan keputusan terbaru | Auth, catalog, stock, shift, transaction, offline sync, cashbook, reports, export, audit, notification                                           | [kopdig-backend](https://github.com/kopdig/kopdig-backend)         |
+| E2E         | Playwright + Bun                                  | TypeScript | Smoke test Web dan Desktop; Mobile placeholder                                                             | Web Chromium/Firefox/WebKit; Desktop Chromium/Electron dev dan packaged                                                                          | [kopdig-e2e-testing](https://github.com/kopdig/kopdig-e2e-testing) |
+| Device Hub  | Vite + React 19 + TypeScript                      | TypeScript | Companion application portal                                                                               | Single entry point ke KOPDIG client dan backend health check                                                                                     | [kopdig-software](https://github.com/kopdig/kopdig-software)       |
 
 ## Tentang KOPDIG
 
-KOPDIG (Koperasi Digital) menggantikan pencatatan manual koperasi siswa. Cakupannya penjualan di kasir, manajemen stok, cicilan seragam, barang titipan, dan laporan keuangan.
+KOPDIG (Koperasi Digital) mendukung operasional koperasi siswa: sales, inventory, cash, dan reporting. Produk ditujukan untuk internal user. Tidak ada student account atau self-checkout; pembelian biasa tidak menyimpan nama, NIK, atau NIS siswa.
 
-### Capaian inti
+### Core Deliverable
 
-- Satu backend melayani tiga klien: web, desktop, dan mobile.
-- Akses diatur per peran: superadmin, admin, petugas (kasir), bendahara, dan kepala sekolah.
-- Shift kas, pembayaran tunai dan QRIS manual, serta pergerakan stok tercatat langsung.
-- Transaksi, koreksi stok, dan riwayat shift masuk ke log audit.
-- Web memakai skema warna emerald dengan komponen shadcn/ui.
+- Shared backend dan PostgreSQL menjadi data source untuk Web, Desktop, dan Mobile.
+- Role pada backend saat ini: `superadmin`, `admin`, dan `petugas`. Role matrix final untuk Web mengikuti keputusan PRD dan backend contract.
+- Desktop POS menangani transaction, tunai/QRIS, shift, scanner, printer, dan operasi offline-first.
+- Backend mencatat transaction, stock change, cash movement, dan audit; menyediakan reports, export, serta offline sync untuk client.
+- Web berfokus pada Dashboard Admin, bukan operasi POS offline atau perangkat kasir.
+- Web memakai accent color emerald `#059669`; detail design token lihat `DESIGN.md` pada repository Web.
 
-### Batasan MVP
+### MVP Boundaries
 
-| Termasuk MVP                         | Tidak termasuk MVP                 |
-| ------------------------------------ | ---------------------------------- |
-| Transaksi kasir cepat                | Simpan-pinjam koperasi             |
-| Master produk + kategori + harga     | Integrasi payment gateway otomatis |
-| Manajemen stok (masuk/keluar/adjust) | Marketplace atau pembelian mandiri |
-| Cicilan seragam + sisa tagihan       | Autentikasi biometrik              |
-| Barang titipan (konsinyasi)          | Multi-cabang / multi-koperasi      |
-| Laporan harian + stok + kas          | Notifikasi push                    |
+| Termasuk menurut PRD terbaru                                                         | Tidak termasuk / bukan MVP commitment                                      |
+| ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| Offline-first Desktop POS, transaksi tunai/QRIS, open/close shift dan reconciliation | Student account dan self-checkout                                          |
+| Master produk, pricing, stock, stock movement, void/return mengikuti approval flow   | Direct integration ke school accounting system                             |
+| Digital Cash Book, append-only audit, financial dan stock reports                    | Simpan-pinjam koperasi, marketplace, pembelian mandiri                     |
+| Web Dashboard Admin: sales/stock summary, catalog/stock movement, basic reports      | Detailed visual analytics dan low-stock notification sebagai Must Have     |
+| Export `.xlsx`/`.csv`, consignment, expiry alert berstatus Should Have               | Cicilan seragam belum diputuskan; jangan anggap feature aktif/termasuk MVP |
+
+PRD terbaru diterima 22 Oktober 2026. [DOCX sumber](https://github.com/kopdig/kopdig-web/blob/main/docs/01-prd/prd-aplikasi-koperasi-siswa.docx) menjadi bukti requirement jika berbeda dari [transcription](https://github.com/kopdig/kopdig-web/blob/main/docs/01-prd/prd-aplikasi-koperasi-siswa.md) atau [summary](https://github.com/kopdig/kopdig-web/blob/main/docs/01-prd/prd-aplikasi-koperasi-siswa-summary.md). Pembagian implementation per platform ada di [Feature Catalog](https://github.com/kopdig/kopdig-web/blob/main/docs/01-prd/feature-catalog.md) dan [Web Scope](https://github.com/kopdig/kopdig-web/blob/main/docs/01-prd/web-scope.md).
 
 ## Backend
 
-Satu backend ElysiaJS + Bun + Supabase Postgres melayani ketiga klien. Struktur modulnya per fitur: `index.ts` untuk routing, validasi, dan guard; `service.ts` untuk logika bisnis; `model.ts` untuk skema Zod.
+Backend ElysiaJS + Bun memakai PostgreSQL native melalui Drizzle ORM dan `postgres.js`; Supabase bukan active database backend. Backend menyediakan business logic, auth, role authorization, transaction, shared data integrity, audit, dan API untuk client. Hosting/deployment harus diverifikasi melalui keputusan terbaru; rancangan hosting dalam PRD tidak membuktikan service sudah aktif.
 
-### Modul
+### Modules
 
-| Modul          | Fungsi                                                            |
-| -------------- | ----------------------------------------------------------------- |
-| `auth`         | Login pakai username, penerbitan token, pemetaan ke Supabase Auth |
-| `users`        | CRUD pengguna, penetapan peran, aktif/nonaktif                    |
-| `products`     | CRUD produk, barcode, konsinyasi, harga jual dan beli             |
-| `shifts`       | Buka dan tutup shift kas, satu shift aktif                        |
-| `transactions` | Buat transaksi, simpan snapshot harga item                        |
-| `ledger`       | Buku kas masuk dan keluar, rekonsiliasi                           |
-| `reports`      | Ringkasan penjualan, stok, dan shift                              |
-| `settings`     | Konfigurasi sistem (nama toko, footer, margin)                    |
-| `otp`          | Kode OTP sekali pakai untuk verifikasi                            |
-| `audit-logs`   | Log append-only untuk semua operasi                               |
+| Modul           | Fungsi                                                                                                                                     |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `auth`          | Username/password login, access JWT, refresh-token rotation, logout, login protection, dan password reset dengan superadmin approval + OTP |
+| `users`         | Account CRUD, role `superadmin`/`admin`/`petugas`, activation dan deactivation                                                             |
+| `devices`       | Registry, activation/deactivation POS device, dan last-seen tracking                                                                       |
+| `catalog`       | Category, consignor, product, barcode, price history, archive/restore                                                                      |
+| `inventory`     | Stock receipt, batch/expiry, FEFO consumption, stock opname, adjustment, dan stock movement                                                |
+| `shifts`        | Open/close shift, expected/counted cash, variance, admin verification, dan shift report                                                    |
+| `sales`         | Transaction, server-generated receipt number, tunai/QRIS, discount, change, dan idempotency                                                |
+| `sync`          | Catalog sync dan batch replay untuk offline transaction                                                                                    |
+| `returns`       | Void/return request dan approval flow; stock restore dan refund entry                                                                      |
+| `cashbook`      | Cash book, running balance, expense, adjustment, dan summary                                                                               |
+| `consignment`   | Consignment payable, payout, dan consignment stock return                                                                                  |
+| `reports`       | Dashboard, sales, stock, consignment, audit report, dan CSV/XLSX export                                                                    |
+| `settings`      | Store name, receipt footer, dan consignment margin bounds                                                                                  |
+| `notifications` | Low-stock/expiry notification dan per-user read state                                                                                      |
+| `realtime`      | SSE event stream berbasis PostgreSQL `LISTEN/NOTIFY`                                                                                       |
+| `audit`         | Append-only audit viewer; readable oleh authorized role, tidak client-writable                                                             |
+| `payments`      | QRIS reconciliation webhook dengan HMAC verification dan event idempotency                                                                 |
 
-### Skema database
+### Database Schema
 
+Tabel utama PostgreSQL (Drizzle migration di `drizzle/`):
+
+```text
+users, refresh_tokens, password_reset_requests, devices
+categories, consignors, products, product_price_history
+stock_receipts, stock_receipt_items, stock_batches, stock_movements
+stock_opnames, stock_opname_items, shifts, transactions, transaction_items
+transaction_item_batches, void_returns, cash_ledger, consignment_payouts
+notifications, notification_reads, audit_logs, settings, document_sequences
+qris_webhook_events
 ```
-public.app (application schema)
-├── users          — akun + role (superadmin/admin/petugas)
-├── products       — item koperasi + harga beli/jual + flag konsinyasi
-├── shifts         — periode kas dengan opening/closing cash
-├── transactions   — header transaksi
-├── transaction_items — baris transaksi (snapshot harga)
-├── ledger_entries — catatan kas masuk/keluar
-├── audit_logs     — append-only log (trigger)
-└── settings       — kunci nilai JSONB
 
-public.auth (Supabase bawaan)
-├── users          — identitas login
-└── sessions       — umur token diatur via Dashboard
-```
+### Product Columns
 
-### Kolom produk
+| Field                      | Database type           | Meaning                                                                                   |
+| -------------------------- | ----------------------- | ----------------------------------------------------------------------------------------- |
+| `id`                       | UUID                    | Primary key                                                                               |
+| `sku`                      | `varchar(60)`           | Product code                                                                              |
+| `barcode`                  | `varchar(80)` nullable  | Barcode; uniqueness mengikuti database constraint                                         |
+| `name`                     | `varchar(160)`          | Product name                                                                              |
+| `category_id`              | UUID nullable           | Category                                                                                  |
+| `cost_price`, `sell_price` | INTEGER                 | Price disimpan sebagai integer minor units (internal rupiah/cents), bukan `NUMERIC(14,2)` |
+| `stock_qty`, `min_stock`   | INTEGER                 | Stock quantity dan minimum threshold                                                      |
+| `track_expiry`             | BOOLEAN                 | Apakah product batch melacak expiry                                                       |
+| `is_consignment`           | BOOLEAN                 | Flag barang titipan                                                                       |
+| `consignor_id`             | UUID nullable           | Related consignor                                                                         |
+| `margin_percent`           | `numeric(5,2)` nullable | Consignment margin; bounds dikonfigurasi lewat settings                                   |
+| `is_archived`              | BOOLEAN                 | Product archived flag                                                                     |
 
-| Field            | Tipe          | Constraint                         |
-| ---------------- | ------------- | ---------------------------------- |
-| `id`             | UUID          | Primary key                        |
-| `barcode`        | TEXT          | UNIQUE, nullable                   |
-| `name`           | TEXT          | NOT NULL                           |
-| `is_consignment` | BOOLEAN       | Default false                      |
-| `buy_price`      | NUMERIC(14,2) | > 0                                |
-| `sell_price`     | NUMERIC(14,2) | > 0                                |
-| `stock`          | INTEGER       | >= 0, default 5                    |
-| `min_stock`      | INTEGER       | default 5                          |
-| `expiry_date`    | DATE          | nullable (untuk produk perishable) |
+Expiry dan batch stock quantity disimpan pada `stock_batches`, bukan kolom `expiry_date` dan `stock` di produk. Periksa migration terkini sebelum mengandalkan schema detail.
 
-Kolom `margin_percent` wajib 10 sampai 15 persen bila `is_consignment` bernilai true.
+### Security
 
-### Keamanan
+- Password disimpan sebagai Argon2id hash; access token JWT dan refresh token berotasi (SHA-256 hash saat disimpan).
+- Authorization ditegakkan backend per route/operation memakai current role; menyembunyikan UI control bukan security boundary.
+- Tidak memakai Supabase RLS. Database access dikelola server backend melalui PostgreSQL connection.
+- Audit, stock movement, cash book, dan transaction row dirancang append-only/immutable pada application flow; audit tidak dapat ditulis langsung oleh user.
+- Login/reset dilindungi lockout dan rate limiting; password reset butuh superadmin approval.
+- QRIS webhook memverifikasi HMAC-SHA256 dan event idempotency.
+- Backend menyediakan optional PostgreSQL backup (`pg_dump`) dengan retention dan guarded `pg_restore` CLI.
 
-- Semua pembacaan backend memakai publishable key bersama JWT pengguna, sehingga RLS berlaku sebagai user itu.
-- Secret key hanya dipakai di server untuk Auth Admin API, penulisan transaksional, dan audit log.
-- Policy RLS membaca `app_metadata.role` dari JWT, sedangkan backend mengecek peran terbaru dari `app.users` pada setiap request.
-- RLS aktif di semua tabel, dengan 22 policy yang mengikuti matriks peran PRD.
+### Development Credentials
 
-### Kredensial development
-
-| Peran      | Username   | Password |
-| ---------- | ---------- | -------- |
-| superadmin | `admin123` | `12345`  |
-| petugas    | `G123`     | `12345`  |
-| n/a        | `123`      | `12345`  |
+Tidak ada daftar username/password bersama untuk deployment. Local seed memakai `SEED_SUPERADMIN_USERNAME` dan `SEED_SUPERADMIN_PASSWORD` dari `.env`; kelola local credential sendiri dan jangan publikasikan production credential.
 
 ## Web
 
-Halaman kasir dan admin dibangun dengan Next.js 16 App Router. Fondasi UI dan alur kasir sudah jalan, tapi API backend belum terhubung penuh (lihat [Open Decisions](https://github.com/kopdig/kopdig-web/blob/main/docs/05-decisions/open-decisions.md)).
+Web memakai Next.js 16 App Router sebagai Dashboard Admin. Fondasi UI, dashboard, API client, auth shell, dan local prototype tersedia. PRD menetapkan Web bukan POS dan bukan authoritative data store; actual data, role, dan permission integration harus mengikuti backend contract.
 
-### Fitur
+### Features
 
-- Skema warna emerald dengan warna utama `#059669`, komponen shadcn/ui, dan glassmorphism opsional.
-- Halaman kasir: cari produk lewat barcode atau nama, keranjang Zustand, hitung total, bayar tunai atau QRIS manual.
-- Alur autentikasi: login, register, lupa dan reset kata sandi. UI siap, integrasi backend belum.
-- Dashboard admin dengan sidebar yang menyesuaikan peran.
-- Build Docker multi-stage dengan runner produksi `node:24-alpine`.
-- Environment dan skema API divalidasi dengan Zod di batas modul.
+- Emerald `#059669` design system, reusable UI component, serta fondasi loading/empty/error state.
+- Dashboard v1: presentational sales/stock summary, catalog, stock list/movement, dan basic reports.
+- Temporary UI boleh memakai synthetic fixture berlabel `Data contoh`; fixture bukan official KPI, real number, atau business rule.
+- Route `/cashier` yang ada adalah old prototype/scaffold, bukan production POS. Offline-first POS, scanner, printer, dan cashier operation dimiliki Desktop.
+- Auth UI tersedia, tetapi account/role contract masih perlu diselaraskan dengan backend; Web tidak mengasumsikan semua flow sudah integrated.
+- Centralized API client; jangan membuat ad-hoc endpoint atau payload sebelum contract disepakati. MSW dipakai untuk development mock.
+- Multi-stage Docker tersedia. Deployment/hosting belum dianggap final decision; lihat Web repository docs.
 
-### Tumpukan teknologi
+### Tech Stack
 
-| Komponen  | Teknologi                                                    |
-| --------- | ------------------------------------------------------------ |
-| Framework | Next.js 16 App Router                                        |
-| Runtime   | React 19 + TypeScript 5                                      |
-| Gaya      | Tailwind CSS 4                                               |
-| State     | Zustand 5 (keranjang), TanStack React Query 5 (server state) |
-| Validasi  | Zod 4                                                        |
-| Animasi   | Framer Motion                                                |
-| Build     | bun 1.3+                                                     |
-| Container | Docker multi-stage                                           |
+| Komponen               | Teknologi                                                   |
+| ---------------------- | ----------------------------------------------------------- |
+| Framework              | Next.js 16 App Router                                       |
+| Runtime                | React 19 + TypeScript strict                                |
+| Styling                | Tailwind CSS 4                                              |
+| Client state           | Zustand 5; cart hanya state prototype kasir lokal           |
+| Server state           | TanStack React Query 5                                      |
+| Validation             | Zod 4 di Web application boundary                           |
+| Animation/notification | Framer Motion, Sonner                                       |
+| Build                  | Bun 1.3+; Node.js 24+ untuk build, image runtime Node 26    |
+| Test                   | Vitest 5, Testing Library, MSW                              |
+| Quality                | Oxlint, ESLint, Biome, Prettier, Knip                       |
+| Container              | Docker multi-stage; deploy workflow masih menunggu decision |
 
-### Jalur lokal
+### Local Run
 
 ```bash
 cd kopdig-web
@@ -147,263 +159,270 @@ bun run dev
 ### Quality gate
 
 ```bash
-bun run validate   # typecheck + lint + format + docs + test:coverage + build + size
-bun run audit:fast # oxlint + typecheck (cepat)
+bun run validate   # typecheck + lint + format + docs + knip + coverage + build + size + boot checks
+bun run audit:fast # oxlint + typecheck
 ```
 
 ## Desktop
 
-Electron 44, React 19, Vite 7, dan Tailwind CSS 4. Tahapnya masih scaffold: isolasi proses sudah diamankan, fitur bisnis belum ada.
+Electron 44, React 19, TypeScript, Vite 7, dan Tailwind CSS 4 menjadi fondasi Desktop POS. Repository README menyatakan scaffold sudah terverifikasi, tetapi business feature belum ada. PRD menetapkan Desktop sebagai owner offline-first POS; jangan menyamakan fondasi yang ada dengan production-ready POS.
 
-### Arsitektur proses
+### Process Architecture
 
-```
+```text
 Electron Main Process (src/main/)
         ↓
-Preload / IPC Bridge (src/preload/)   ← contextBridge, satu-satunya surface Node/Electron
+Preload / IPC Bridge (src/preload/)   ← contextBridge, satu-satunya Node/Electron surface
         ↓
-React Renderer (src/renderer/)        ← UI, never touches DB or privileged APIs directly
+React Renderer (src/renderer/)        ← UI; tidak akses DB atau privileged API langsung
         ↓
-API Service Layer (src/renderer/src/services/)  ← boundary reserved, empty, belum diimplementasi
+API Service Layer (src/renderer/src/services/)  ← boundary reserved, belum diimplementasi
         ↓
-Backend (ElysiaJS)
+Backend API (ElysiaJS)
+        ↓
+PostgreSQL (shared data); local/offline SQLite adalah POS requirement yang masih dibangun
 ```
 
-### Setelan keamanan
+### Security Settings
 
 - `contextIsolation: true`
 - `nodeIntegration: false`
 - `sandbox: true`
+- Renderer tidak mengakses database atau Node/Electron privileged API secara langsung.
+- Belum ada registered IPC channel; tambahkan hanya bila desktop-native capability memang membutuhkannya.
 
-Belum ada IPC channel yang terdaftar. Channel baru hanya ditambah bila memang butuh akses desktop-native.
+### Tech Stack
 
-### Tumpukan teknologi
+| Komponen        | Teknologi                                             |
+| --------------- | ----------------------------------------------------- |
+| Shell           | Electron 44                                           |
+| Frontend        | React 19 + TypeScript 5.9                             |
+| Build           | `electron-vite` 5 + Vite 7                            |
+| Styling         | Tailwind CSS 4                                        |
+| Package manager | Bun (satu-satunya package manager yang didukung repo) |
 
-| Komponen | Teknologi                          |
-| -------- | ---------------------------------- |
-| Shell    | Electron 44                        |
-| Frontend | React 19 + TypeScript 5.9          |
-| Build    | electron-vite 5 + Vite 7           |
-| Styling  | Tailwind CSS 4                     |
-| Packager | bun (satu-satunya package manager) |
-
-### Jalur lokal
+### Local Run
 
 ```bash
 cd kopdig-desktop
 bun install
-bun run dev   # electron-vite dev
+bun run dev   # Electron + Vite dev server
 ```
 
 ## Mobile
 
-Masih memakai template awal Flutter. `lib/main.dart` berisi aplikasi counter bawaan dan belum ada fitur bisnis.
+Repository memakai Flutter. README masih Flutter template, sedangkan code structure sudah memiliki `core/` dan area `features/pos/`; jangan menganggap aplikasi sudah memiliki production business flow. PRD scope untuk Mobile adalah portable stock dan report monitoring.
 
-### Tumpukan teknologi
+### Tech Stack
 
-| Komponen  | Teknologi     |
-| --------- | ------------- |
-| Framework | Flutter       |
-| SDK       | Dart ^3.11.5  |
-| Target    | Android + iOS |
+| Komponen  | Teknologi                              |
+| --------- | -------------------------------------- |
+| Framework | Flutter                                |
+| SDK       | Dart `^3.11.5`                         |
+| State     | `flutter_bloc`, `equatable`            |
+| HTTP      | `dio`                                  |
+| Utilities | `intl`, `get_it`, `shared_preferences` |
+| Target    | Android + iOS (repository target)      |
 
-### Langkah berikutnya
+### Next Steps
 
-1. Hubungkan ke backend lewat REST (dio atau http).
-2. Tambahkan monitoring kasir.
-3. Tambahkan cache offline dengan Hive atau SQLite.
+1. Validasi stock/report monitoring scope dan current implementation status pada Mobile repository.
+2. Sepakati API dan role contract sebelum data integration.
+3. Lengkapi authentication flow, loading/error state, serta device testing sesuai prioritas Mobile team.
 
-## E2E testing
+## E2E Testing
 
-Repo terpisah berisi smoke test Playwright untuk semua platform.
+Repository terpisah berisi cross-platform Playwright smoke test. Web dan Desktop memiliki suite; Mobile sengaja masih placeholder/skip.
 
-| Service | Browser / Engine            | Coverage                                      |
-| ------- | --------------------------- | --------------------------------------------- |
-| web     | Chromium / Firefox / WebKit | Matriks penuh; dev dan staging hanya Chromium |
-| desktop | Chromium (bawaan Electron)  | Mode dev dan build packaged                   |
-| mobile  | n/a                         | Sengaja dilewati, hanya placeholder           |
+| Service | Browser / Engine            | Coverage                                        |
+| ------- | --------------------------- | ----------------------------------------------- |
+| Web     | Chromium / Firefox / WebKit | Browser matrix; dev/staging smoke Chromium saja |
+| Desktop | Chromium bawaan Electron    | Mode dev dan packaged                           |
+| Mobile  | n/a                         | Placeholder; skipped by design saat ini         |
 
-### Jalur lokal
+### Local Run
 
 ```bash
 cd kopdig-e2e-testing
 bun run setup          # install + playwright install --with-deps
 cp .env.example .env
-bun run doctor         # cek env vars
-bun run test:smoke     # web + desktop smoke together
+bun run doctor         # cek env/config
+bun run test:smoke     # smoke Web + Desktop
 ```
 
-## Alur pengguna
+### User Flows
 
-### Kasir (web dan desktop)
+Flow berikut menggambarkan product responsibility split menurut PRD; bukan klaim bahwa semua screen atau integration sudah selesai.
+
+### Kasir (Desktop POS)
 
 ```text
-Login (username + password)
+Login petugas
      ↓
-Buka Shift Kas (tandai opening cash)
+Open shift dan catat opening cash
      ↓
-Cari Produk (barcode / nama)
+Cari/scan produk dan tambahkan item ke transaction
      ↓
-Tambah ke Keranjang
+Pilih payment method tunai atau QRIS
      ↓
-Pilih Pembayaran (Tunai / QRIS manual)
+Konfirmasi transaction dan cetak receipt
      ↓
-Konfirmasi + Cetak Struk
+Operasi offline → sync transaction ke backend
      ↓
-Tutup Shift (bandingkan expected vs actual cash)
+Close shift; catat counted cash dan variance
 ```
 
-### Pengelola stok
+### Stock Manager
 
 ```text
-Login → Role: admin/superadmin
+Admin kelola catalog dan pricing melalui authorized client
      ↓
-Kelola Produk (CRUD, scan barcode)
+Catat stock receipt, batch, atau stock opname
      ↓
-Input Stok Masuk / Keluar / Penyesuaian
+Backend catat stock movement dan audit entry
      ↓
-Lihat Alert stok < min_stock
-     ↓
-Export laporan stok (CSV)
+Dashboard tampilkan summary/movement; actual correction tunduk pada role dan API
 ```
 
-### Bendahara
+### Cash / Report Manager
 
 ```text
-Login → Role: bendahara
+Authorized user buka report dan Digital Cash Book sesuai backend permission
      ↓
-Pantau Shift Aktif
+Pantau balance, expense, shift, dan available cash variance
      ↓
-Cek Ledger (masuk/keluar)
+Admin review/approve process yang butuh approval
      ↓
-Rekonsiliasi Cash
-     ↓
-Unduh Laporan Harian/Mingguan
+Export CSV/XLSX bila endpoint, dataset, dan access right sudah tersedia
 ```
 
-### Kepala sekolah
+### Principal
 
-```text
-Login → Role: kepsek
-     ↓
-Lihat Dashboard Ringkas
-     ↓
-Laporan penjualan harian
-     ↓
-Laporan stok kritis
-```
+PRD terbaru yang dirujuk repository Web mencantumkan `superadmin`, `admin`, dan `petugas`, bukan terpisah `kepala sekolah` role. Read-only access untuk kepala sekolah tidak boleh diasumsikan aktif sebelum ada role dan permission decision.
 
-## Keamanan dan autentikasi
+## Security and Authentication
 
-### Matriks peran
+### Role Matrix
 
-| Peran          | Kasir | Stok | Kas/Ledger | Laporan Penuh | User Mgmt |
-| -------------- | ----- | ---- | ---------- | ------------- | --------- |
-| superadmin     | ✅    | ✅   | ✅         | ✅            | ✅        |
-| admin          | ✅    | ✅   | ✅         | ✅            | ❌        |
-| petugas        | ✅    | ❌   | ❌         | ❌            | ❌        |
-| bendahara      | ❌    | ❌   | ✅         | ✅            | ❌        |
-| kepala sekolah | ❌    | ❌   | 👁️ read    | 👁️ read       | ❌        |
+Backend kini mendefinisikan tiga role. Hak akses bergantung pada route dan backend check; tabel ini high-level summary, bukan full permission specification.
 
-### Model auth
+| Peran        | Kasir/POS                                                 | Produk & stock           | Cash/Reports                                             | User management                   |
+| ------------ | --------------------------------------------------------- | ------------------------ | -------------------------------------------------------- | --------------------------------- |
+| `superadmin` | Backend operation sesuai permission                       | Admin                    | Admin                                                    | Kelola account dan reset approval |
+| `admin`      | Access sesuai route                                       | Kelola data sesuai route | Report, verification, dan cash sesuai route              | Bukan superadmin                  |
+| `petugas`    | Cashier/shift operation sesuai route; data shift dibatasi | Read sesuai permission   | Data/report yang diizinkan, termasuk scope shift sendiri | Tidak                             |
 
-- Kasir masuk dengan username. Backend memetakannya ke email sintetis `<username>@kopdig.local` di Supabase Auth.
-- Tidak perlu email, jadi cocok untuk sekolah tanpa infrastruktur email.
-- Umur sesi diatur di Supabase Dashboard, bukan di kode.
-- Web memakai JWT dengan refresh token; desktop dan mobile memakai bearer token.
+Web menunggu role mapping dan final API contract; jangan menyimpulkan UI matrix dari nama role saja.
 
-### Policy RLS
+### Auth Model
 
-| Tabel          | Read oleh                  | Write oleh                    |
-| -------------- | -------------------------- | ----------------------------- |
-| `users`        | admin/superadmin           | superadmin                    |
-| `products`     | semua role                 | admin/superadmin              |
-| `shifts`       | admin/superadmin           | petugas (buka), admin (tutup) |
-| `transactions` | semua role (scoped)        | petugas (buka)                |
-| `ledger`       | bendahara/admin/superadmin | admin/superadmin              |
-| `audit_logs`   | admin/superadmin           | trigger (append-only)         |
+- Login memakai username/password; backend tidak butuh student account atau student email.
+- Access token JWT dan refresh token berotasi; backend mengaudit sensitive auth event.
+- Password reset dimulai sebagai request dan butuh superadmin verification/approval; tidak ada self-registration menurut backend.
+- Web cookie/session handling dan bearer token untuk client lain harus mengikuti actual client-backend contract; jangan anggap Supabase configuration lama masih berlaku.
 
-## Perbandingan fitur per platform
+### Database/API Access Policy
 
-| Fitur                   | Web | Desktop     | Mobile |
-| ----------------------- | --- | ----------- | ------ |
-| Kasir / input transaksi | ✅  | Scaffold    | ❌     |
-| Autentikasi             | ✅  | UI scaffold | ❌     |
-| Manajemen produk        | ✅  | ❌          | ❌     |
-| Manajemen stok          | ✅  | ❌          | ❌     |
-| Shift kas               | ✅  | ❌          | ❌     |
-| Laporan                 | ✅  | ❌          | ❌     |
-| Docker / production     | ✅  | ❌          | ❌     |
-| E2E test coverage       | ✅  | ✅          | ❌     |
+| Area              | Current enforcement                                      | Catatan                                                                   |
+| ----------------- | -------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Auth dan account  | Backend Elysia + role `superadmin`/`admin`/`petugas`     | Tidak memakai Supabase Auth/RLS                                           |
+| Product/category  | Backend route dan role guard                             | Web tampilkan control sesuai contract, tetapi backend tetap authoritative |
+| Shift/transaction | Backend route, user/device scope, dan client idempotency | Open/close/view shift mengikuti route rule; bukan RLS policy              |
+| Cash book/ledger  | Backend kelola entry dan balance                         | Bukan tabel `ledger_entries` lama; actual table bernama `cash_ledger`     |
+| Audit             | Append-only log dibaca authorized role                   | Client tidak mengubah/menghapus audit                                     |
 
-## Pengaturan pengembangan
+## Feature Comparison per Platform
 
-### Prasyarat
+| Fitur                         | Web Dashboard                                             | Desktop POS                                   | Mobile                           |
+| ----------------------------- | --------------------------------------------------------- | --------------------------------------------- | -------------------------------- |
+| Sales/stock summary dashboard | Baseline UI; actual data menunggu API                     | Bukan primary focus                           | Portable monitoring sesuai scope |
+| Cashier/transaction input     | Bukan final scope; `/cashier` hanya prototype             | POS owner, offline-first                      | Bukan primary PRD scope          |
+| Scanner/printer/receipt       | Tidak                                                     | Desktop owner                                 | Tidak                            |
+| Master product                | Dashboard/admin UI sesuai contract                        | Konsumsi POS catalog                          | Lihat bila scope/API disetujui   |
+| Stock movement dan monitoring | Summary/list/report; fixture atau API data sesuai status  | POS dan stock operation sesuai implementation | Portable monitoring              |
+| Shift dan reconciliation      | Read-only monitoring setelah endpoint/permission tersedia | Shift operation                               | Belum ditetapkan                 |
+| Report                        | Baseline dashboard/basic report                           | POS operational flow                          | Portable monitoring              |
+| Offline-first                 | Tidak                                                     | Primary Desktop scope + Backend sync          | Belum ditetapkan                 |
+| E2E test                      | Ya                                                        | Ya                                            | Placeholder/skip                 |
 
-- Bun 1.3 atau lebih baru (package manager sekaligus runtime).
-- Node.js 24 atau lebih baru, hanya untuk runner container web.
-- Akun Supabase dengan project `dbccibeljdaotavnsslx` (ap-southeast-1).
-- Docker, opsional, untuk deploy web.
-- Flutter SDK, opsional, untuk mobile.
+## Development Setup
 
-### Variabel lingkungan
+### Prerequisites
 
-**Backend** (`.env`):
+- Bun 1.3+ untuk Web; lihat repository README masing-masing untuk actual minimum version.
+- Node.js 24+ untuk Web development/build; Web container saat ini memakai Node 26.
+- Local/reachable PostgreSQL untuk menjalankan Backend; Supabase project bukan active backend prerequisite.
+- Docker opsional untuk build Web image.
+- Flutter SDK opsional untuk develop Mobile.
+- Playwright browser/dependency untuk E2E, disiapkan lewat E2E setup command.
+
+### Environment Variables
+
+Nama backend env mengikuti `.env.example` pada Backend repository; jangan commit secret ke profile document atau repository.
+
+**Backend** (`.env`, ringkas):
 
 ```env
-SUPABASE_URL=https://dbccibeljdaotavnsslx.supabase.co
-SUPABASE_PUBLISHABLE_KEY=your-publishable-key
-SUPABASE_SECRET_KEY=your-secret-key
+PORT=3000
+DATABASE_URL=postgres://postgres@127.0.0.1:5432/kopdig
+JWT_SECRET=replace-with-a-long-random-secret
+SEED_SUPERADMIN_USERNAME=superadmin
+SEED_SUPERADMIN_PASSWORD=replace-for-local-development
 ```
 
-**Web** (`.env.local`):
+Backend juga memiliki env untuk CORS, rate limiting, QRIS webhook, background job, notification, dan optional backup. Pakai `.env.example` sebagai full list dan jangan memakai sample value di luar local.
+
+**Web** (`.env.local`, ringkas):
 
 ```env
-NEXT_PUBLIC_API_URL=http://localhost:3000/api/v1
+API_ORIGIN=http://localhost:8080
+NEXT_PUBLIC_ENABLE_MOCKS=true
+AUTH_GUARD=off
 ```
 
-## Struktur repo
+Web dev dapat berjalan dengan mock tanpa backend. Production memerlukan konfigurasi `API_ORIGIN` yang konsisten saat build/start; lihat Web README untuk full rule.
 
-```
+## Repository Structure
+
+```text
 kopdig/
-├── .github/                 ← profil org
-├── kopdig-backend/          ← ElysiaJS + Supabase (10 modul siap)
-│   ├── src/modules/         ← auth, users, products, shifts, transactions, ledger, reports, settings, otp, audit-logs
-│   └── supabase/migrations/ ← 0001_init.sql (DDL lengkap + RLS)
-├── kopdig-web/              ← Next.js 16 + React 19 (kasir foundation jalan)
-│   ├── src/app/             ← route: /, /kasir, /(auth)/*, /(dashboard)/*
-│   ├── src/components/ui/   ← 9 komponen shadcn-based
-│   └── src/features/kasir/  ← useCartStore, useKasirFilter, types
-├── kopdig-desktop/          ← Electron 44 scaffold (IPC aman, belum ada fitur)
-│   └── src/
-│       ├── main/            ← BrowserWindow + lifecycle
-│       ├── preload/         ← contextBridge
-│       └── renderer/        ← React entry, services/ (reserved)
-├── kopdig-mobile/           ← Flutter starter template (kosong)
-└── kopdig-e2e-testing/      ← Playwright monorepo (web + desktop smoke)
-    ├── src/tests/web/       ← LoginPage, HomePage, smoke.spec.ts
-    ├── src/tests/desktop/   ← BaseWindow, PosPage, smoke.spec.ts
-    └── src/tests/mobile/    ← skip placeholder
+├── .github/                 ← org profile
+├── kopdig-backend/          ← ElysiaJS + PostgreSQL + Drizzle
+│   ├── src/modules/         ← auth, users, devices, catalog, inventory, shifts, sales, sync,
+│   │                         returns, cashbook, consignment, reports, settings, notifications,
+│   │                         realtime, audit, payments
+│   └── drizzle/             ← PostgreSQL migration
+├── kopdig-web/              ← Next.js 16 + React 19 Dashboard Admin
+│   ├── src/app/             ← dashboard, auth, public, dan `/cashier` prototype
+│   ├── src/components/      ← layout, provider, UI component
+│   └── src/features/        ← auth, dashboard, cashier prototype, landing
+├── kopdig-desktop/          ← Electron POS foundation
+│   └── src/                 ← main, preload/contextBridge, renderer
+├── kopdig-mobile/           ← Flutter; core dan features/pos tersedia
+├── kopdig-e2e-testing/      ← Playwright Web + Desktop; Mobile placeholder
+└── kopdig-software/         ← Device Hub portal terpisah
 ```
 
-## Rencana
+## Roadmap
 
-- [ ] Desktop: integrasi API backend, halaman kasir, manajemen produk, dan shift.
-- [ ] Mobile: monitoring shift, notifikasi kas, dan login.
-- [ ] Web: hubungkan klien mock ke API ElysiaJS yang sebenarnya.
-- [ ] E2E: tambah skenario autentikasi, alur kasir, dan CRUD admin.
-- [ ] Dukungan dua bahasa (Indonesia dan Inggris).
-- [ ] Sakelar tema gelap dan terang di semua platform.
-- [ ] E2E mobile dengan Flutter Driver atau integration test.
+Rencana ini mengikuti platform split dan terkini PRD blocker; actual status ada di tracker masing-masing repository.
 
-## Ringkasan tech stack
+- [ ] Desktop: kembangkan offline-first POS, SQLite/sync, transaction flow, shift, scanner, printer sesuai tim priority.
+- [ ] Mobile: validasi dan bangun portable stock/report monitoring; integration menunggu API contract.
+- [ ] Web: selesaikan Dashboard v1 dengan labeled fixture; connect actual data setelah endpoint/schema/role disepakati.
+- [ ] Web: reconciliation monitoring, Cash Book, audit, dan export hanya sesuai task/AC dan contract yang sudah disetujui.
+- [ ] E2E: perluas auth, transaction, admin CRUD, dan Mobile scenario ketika aplikasi siap diuji.
+- [ ] Tutup TBD: role mapping, cicilan/PII privacy, consignment formula, expiry alert, real-time definition, offline sync, backup/export, deployment.
 
-| Layer   | Teknologi                                                               |
-| ------- | ----------------------------------------------------------------------- |
-| Backend | ElysiaJS 1.4 + Bun + Supabase Postgres (RLS)                            |
-| Web     | Next.js 16 + React 19 + TypeScript + Tailwind 4 + Zustand + React Query |
-| Desktop | Electron 44 + React 19 + TypeScript + Vite 7                            |
-| Mobile  | Flutter (target: Android + iOS)                                         |
-| Testing | Vitest 5 + Testing Library (web), Playwright (e2e)                      |
-| DevOps  | Docker multi-stage, GitHub Actions (CI), husky                          |
-| Lint    | oxlint + ESLint 9 + Biome (format), Knip (dead code)                    |
+## Tech Stack Summary
+
+| Layer       | Technology                                                                                  |
+| ----------- | ------------------------------------------------------------------------------------------- |
+| Backend     | ElysiaJS + Bun + PostgreSQL + Drizzle ORM; JWT, TypeBox, `postgres.js`                      |
+| Web         | Next.js 16 + React 19 + TypeScript + Tailwind 4 + Zustand + TanStack Query                  |
+| Desktop     | Electron 44 + React 19 + TypeScript 5.9 + `electron-vite` 5 + Vite 7                        |
+| Mobile      | Flutter + Dart `^3.11.5`; BLoC, Dio, GetIt                                                  |
+| Testing     | Vitest 5 + Testing Library (Web), Playwright (E2E), Bun test (Backend)                      |
+| DevOps      | Docker multi-stage (Web), GitHub Actions/CI per repository; deployment per terkini decision |
+| Lint/format | Oxlint, ESLint, Biome, Prettier, Knip (mainly Web); per-repo tooling berbeda                |
+| Device Hub  | Vite + React 19 + TypeScript + Tailwind CSS 4                                               |
