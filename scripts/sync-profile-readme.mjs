@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { workflowStatus } from "./workflow-status.mjs";
+import { countTests, workflowStatus } from "./sync-helpers.mjs";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const readmePath = join(repoRoot, "profile", "README.md");
@@ -49,25 +49,6 @@ function dirs(repo, rel) {
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
     .sort();
-}
-
-function walkTs(dir) {
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) return walkTs(path);
-    return entry.name.endsWith(".ts") ? [path] : [];
-  });
-}
-
-function countTests(surface) {
-  return walkTs(
-    join(repoDir("kopdig-e2e-testing"), "src", "tests", surface),
-  ).reduce(
-    (total, file) =>
-      total + (readFileSync(file, "utf8").match(/\btest\(/g) ?? []).length,
-    0,
-  );
 }
 
 function workflow(repo, file) {
@@ -124,11 +105,12 @@ const backend = readJson("kopdig-backend");
 const e2e = readJson("kopdig-e2e-testing");
 const pubspec = readText("kopdig-mobile", "pubspec.yaml");
 const dartSdk = pubspecVersion(pubspec, "sdk");
+const e2eDir = repoDir("kopdig-e2e-testing");
 const counts = {
-  web: countTests("web"),
-  desktop: countTests("desktop"),
-  mobile: countTests("mobile"),
-  api: countTests("api"),
+  web: countTests(e2eDir, "web"),
+  desktop: countTests(e2eDir, "desktop"),
+  mobile: countTests(e2eDir, "mobile"),
+  api: countTests(e2eDir, "api"),
 };
 const dep = (pkg, name, scope = "dependencies") => pkg[scope]?.[name];
 
