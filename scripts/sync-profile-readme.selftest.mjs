@@ -11,6 +11,10 @@ assert.equal(
   workflowStatus("jobs:\n  deploy:\n    if: false\n"),
   "nonaktif (`if: false`)",
 );
+assert.equal(
+  workflowStatus("on: push\njobs: {}", "kopdig-e2e-testing:.github/workflows/e2e.yml"),
+  "nonaktif (disabled_manually)",
+);
 
 const listed = {
   suites: [

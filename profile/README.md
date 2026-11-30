@@ -23,7 +23,7 @@ Diperbarui otomatis setiap Senin 07.00 UTC oleh `sync-profile-readme.yml`. Sumbe
 | Desktop | `67d1e21` 2026-11-22 | Electron 44.5.1 · React 19.3.0 · Vite 7               | Belum ada pipeline rilis yang disetujui         |
 | Mobile  | `06266b5` 2026-11-12 | Flutter · Dart 3.11.5                                 | Belum ada pipeline rilis yang disetujui         |
 | Backend | `37f6c96` 2026-11-07 | Elysia 1.4.30 · Bun                                   | Belum ada pipeline rilis yang disetujui         |
-| E2E     | `b8c827b` 2026-11-26 | web 16 · desktop 11 · mobile 5 · api 1                | e2e.yml aktif                                   |
+| E2E     | `b8c827b` 2026-11-26 | web 16 · desktop 11 · mobile 5 · api 1                | e2e.yml nonaktif (disabled_manually)            |
 
 <!-- kopdig-autosync:snapshot:end -->
 
@@ -428,7 +428,7 @@ Web dev dapat berjalan tanpa backend, tetapi handler MSW belum ada. Production m
 Rancangan organisasi ada di [CI/CD design](https://github.com/kopdig/.github/blob/main/docs/superpowers/specs/2026-11-11-org-cicd-design.md), status **draft**: keputusan review sudah dicatat, tapi sebagian besar prasyarat belum terpenuhi. Workflow sync profil (`sync-profile-readme.yml`) sudah aktif; pipeline rilis organisasi belum disetujui.
 
 - Web: `ci.yml` aktif pada push/PR ke `main` dan `development`; `release.yml` aktif untuk tag `v*` dengan `RELEASE_ENABLED=true`; `deploy.yml` nonaktif (`if: false`) sampai D-025. Branch `staging` bukan pemicu CI saat ini.
-- E2E: `e2e.yml` aktif pada push ke `development`/`staging`/`main`, jadwal nightly, dan `workflow_dispatch`; tidak ada dispatch lintas-repo pada PR.
+- E2E: `e2e.yml` nonaktif (disabled_manually). Saat aktif: push ke `development`/`staging`/`main`, jadwal nightly ke staging, dan `workflow_dispatch`. Saat ini tidak berjalan di GitHub (disabled manual); tidak ada dispatch lintas-repo pada PR.
 - Backend, Desktop, Mobile, Device Hub: belum ada pipeline rilis yang disetujui di rancangan ini.
 - Prasyarat fase 1: VPS + secret deploy, stub `API_ORIGIN` untuk staging, branch protection, dan prosedur migrasi manual backend. Jangan anggap staging/produksi sudah aktif.
 
