@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { workflowStatus } from "./workflow-status.mjs";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const readmePath = join(repoRoot, "profile", "README.md");
@@ -72,7 +73,7 @@ function countTests(surface) {
 function workflow(repo, file) {
   const text = readText(repo, join(".github", "workflows", file));
   if (!text) return "tidak ada";
-  return /if:\s*false/.test(text) ? "nonaktif (`if: false`)" : "aktif";
+  return workflowStatus(text);
 }
 
 function version(value) {
