@@ -179,7 +179,7 @@ const blocks = {
           "Device Hub",
           "Vite 8 + React 19 + TypeScript",
           "TypeScript",
-          "Companion portal; hygiene repository belum beres",
+          "Companion portal; remote belum ada; WIP belum di-commit",
           "Single entry point ke KOPDIG client dan backend health check",
           "[kopdig-software](https://github.com/kopdig/kopdig-software)",
         ],
@@ -352,7 +352,7 @@ const blocks = {
 
   ci: () =>
     [
-      "Rancangan organisasi ada di [CI/CD design](https://github.com/kopdig/.github/blob/main/docs/superpowers/specs/2026-11-11-org-cicd-design.md), status **draft**: keputusan review sudah dicatat, tapi sebagian besar prasyarat belum terpenuhi dan workflow organisasi belum dibuat.",
+      "Rancangan organisasi ada di [CI/CD design](https://github.com/kopdig/.github/blob/main/docs/superpowers/specs/2026-11-11-org-cicd-design.md), status **draft**: keputusan review sudah dicatat, tapi sebagian besar prasyarat belum terpenuhi. Workflow sync profil (`sync-profile-readme.yml`) sudah aktif; pipeline rilis organisasi belum disetujui.",
       "",
       `- Web: \`ci.yml\` ${workflow("kopdig-web", "ci.yml")} pada push/PR ke \`main\` dan \`development\`; \`release.yml\` ${workflow("kopdig-web", "release.yml")} untuk tag \`v*\` dengan \`RELEASE_ENABLED=true\`; \`deploy.yml\` ${workflow("kopdig-web", "deploy.yml")} sampai D-025. Branch \`staging\` bukan pemicu CI saat ini.`,
       `- E2E: \`e2e.yml\` ${workflow("kopdig-e2e-testing", "e2e.yml")} pada push ke \`development\`/\`staging\`/\`main\`, jadwal nightly, dan \`workflow_dispatch\`; tidak ada dispatch lintas-repo pada PR.`,

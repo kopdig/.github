@@ -38,7 +38,7 @@ Diperbarui otomatis setiap Senin 07.00 UTC oleh `sync-profile-readme.yml`. Sumbe
 | Mobile      | Flutter + Dart 3.11                               | Dart       | Layer-first: BLoC, service, screen auth/OTP/POS; scope monitoring PRD belum divalidasi                     | Splash, login, OTP, POS; target portable stock dan report monitoring                                                    | [kopdig-mobile](https://github.com/kopdig/kopdig-mobile)           |
 | Backend     | ElysiaJS + Bun + PostgreSQL + Drizzle ORM         | TypeScript | API dan database schema tersedia; integration/deployment detail tetap ikuti contract dan keputusan terbaru | Auth, catalog, stock, shift, transaction, offline sync, cashbook, reports, export, audit, notification                  | [kopdig-backend](https://github.com/kopdig/kopdig-backend)         |
 | E2E         | Playwright + Bun                                  | TypeScript | Suite Web, Desktop, Flutter-web, dan health API aktif                                                      | 16 kasus Web (Chromium/Firefox/WebKit + mobile viewport), 11 Desktop, 5 Mobile-web, 1 API health; native Flutter opt-in | [kopdig-e2e-testing](https://github.com/kopdig/kopdig-e2e-testing) |
-| Device Hub  | Vite 8 + React 19 + TypeScript                    | TypeScript | Companion portal; hygiene repository belum beres                                                           | Single entry point ke KOPDIG client dan backend health check                                                            | [kopdig-software](https://github.com/kopdig/kopdig-software)       |
+| Device Hub  | Vite 8 + React 19 + TypeScript                    | TypeScript | Companion portal; remote belum ada; WIP belum di-commit                                                    | Single entry point ke KOPDIG client dan backend health check                                                            | [kopdig-software](https://github.com/kopdig/kopdig-software)       |
 
 <!-- kopdig-autosync:platform:end -->
 
@@ -425,7 +425,7 @@ Web dev dapat berjalan tanpa backend, tetapi handler MSW belum ada. Production m
 
 <!-- kopdig-autosync:ci:start -->
 
-Rancangan organisasi ada di [CI/CD design](https://github.com/kopdig/.github/blob/main/docs/superpowers/specs/2026-11-11-org-cicd-design.md), status **draft**: keputusan review sudah dicatat, tapi sebagian besar prasyarat belum terpenuhi dan workflow organisasi belum dibuat.
+Rancangan organisasi ada di [CI/CD design](https://github.com/kopdig/.github/blob/main/docs/superpowers/specs/2026-11-11-org-cicd-design.md), status **draft**: keputusan review sudah dicatat, tapi sebagian besar prasyarat belum terpenuhi. Workflow sync profil (`sync-profile-readme.yml`) sudah aktif; pipeline rilis organisasi belum disetujui.
 
 - Web: `ci.yml` aktif pada push/PR ke `main` dan `development`; `release.yml` aktif untuk tag `v*` dengan `RELEASE_ENABLED=true`; `deploy.yml` nonaktif (`if: false`) sampai D-025. Branch `staging` bukan pemicu CI saat ini.
 - E2E: `e2e.yml` aktif pada push ke `development`/`staging`/`main`, jadwal nightly, dan `workflow_dispatch`; tidak ada dispatch lintas-repo pada PR.
