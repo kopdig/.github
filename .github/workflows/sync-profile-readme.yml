@@ -1,0 +1,62 @@
+name: Sync profile README
+
+on:
+  schedule:
+    # Mondays 07:00 UTC.
+    - cron: "0 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-profile-readme
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Refresh repo snapshot
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout org profile
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: true
+
+      - name: Checkout product repositories
+        env:
+          GH_TOKEN: ${{ secrets.KOPDIG_READ_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$GH_TOKEN" ]; then
+            echo "Missing KOPDIG_READ_TOKEN secret" >&2
+            exit 1
+          fi
+          mkdir -p repos
+          for repo in kopdig-web kopdig-desktop kopdig-mobile kopdig-backend kopdig-e2e-testing; do
+            git clone --depth 50 --quiet "https://x-access-token:${GH_TOKEN}@github.com/kopdig/${repo}.git" "repos/${repo}"
+          done
+
+      - name: Regenerate snapshot
+        env:
+          KOPDIG_REPOS_DIR: repos
+        run: |
+          set -euo pipefail
+          node scripts/sync-profile-readme.mjs
+          npx --yes prettier@3 --write profile/README.md >/dev/null
+
+      - name: Commit if changed
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- profile/README.md; then
+            echo "No change."
+            exit 0
+          fi
+          git config user.name "kopdig-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add profile/README.md
+          git commit -m "docs: refresh profile repo snapshot"
+          git push origin HEAD:main

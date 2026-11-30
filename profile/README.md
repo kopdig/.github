@@ -8,6 +8,22 @@
 [![Backend](https://img.shields.io/badge/Backend-ElysiaJS%20%2B%20Bun-fff?logo=bun)](https://github.com/kopdig/kopdig-backend)
 [![License](https://img.shields.io/badge/License-Proprietary-red)](LICENSE)
 
+<!-- kopdig-autosync:start -->
+
+### Snapshot repo (auto)
+
+Diperbarui otomatis setiap Senin 07.00 UTC oleh `sync-profile-readme.yml`. Sumber angka dan versi adalah checkout repo pada workflow; narasi di bawah tetap dipelihara manual.
+
+| Repo    | HEAD terbaru         | Stack / cakupan                                        | Pipeline                                        |
+| ------- | -------------------- | ------------------------------------------------------ | ----------------------------------------------- |
+| Web     | `fe79473` 2026-11-30 | Next 16.4.6 · React ^19.3.1 · Bun 1.4.4 · Node 26.13.1 | ci.yml aktif; deploy.yml nonaktif (`if: false`) |
+| Desktop | `67d1e21` 2026-11-22 | Electron ^44.5.1 · React ^19.3.0 · Vite ^7             | Belum ada pipeline rilis yang disetujui         |
+| Mobile  | `06266b5` 2026-11-12 | Flutter · Dart ^3.11.5                                 | Belum ada pipeline rilis yang disetujui         |
+| Backend | `37f6c96` 2026-11-07 | Elysia ^1.4.30 · Bun                                   | Belum ada pipeline rilis yang disetujui         |
+| E2E     | `b8c827b` 2026-11-26 | web 16 · desktop 11 · mobile 2 · api 1                 | e2e.yml aktif                                   |
+
+<!-- kopdig-autosync:end -->
+
 ## Ringkasan Platform
 
 | Platform    | Framework / Stack                                 | Bahasa     | Status                                                                                                     | Fitur utama                                                                                                             | Repository                                                         |
