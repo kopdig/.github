@@ -19,11 +19,11 @@ Diperbarui otomatis setiap Senin 07.00 UTC oleh `sync-profile-readme.yml`. Sumbe
 
 | Repo    | HEAD terbaru         | Stack / cakupan                                       | Pipeline                                        |
 | ------- | -------------------- | ----------------------------------------------------- | ----------------------------------------------- |
-| Web     | `fe79473` 2026-11-30 | Next 16.4.6 · React 19.3.1 · Bun 1.4.4 · Node 26.13.1 | ci.yml aktif; deploy.yml nonaktif (`if: false`) |
-| Desktop | `67d1e21` 2026-11-22 | Electron 44.5.1 · React 19.3.0 · Vite 7               | Belum ada pipeline rilis yang disetujui         |
-| Mobile  | `06266b5` 2026-11-12 | Flutter · Dart 3.11.5                                 | Belum ada pipeline rilis yang disetujui         |
-| Backend | `37f6c96` 2026-11-07 | Elysia 1.4.30 · Bun                                   | Belum ada pipeline rilis yang disetujui         |
-| E2E     | `b8c827b` 2026-11-26 | web 16 · desktop 11 · mobile 5 · api 1                | e2e.yml nonaktif (disabled_manually)            |
+| Web     | `5c44bf8` 2026-11-30 | Next 16.4.6 · React 19.3.1 · Bun 1.4.4 · Node 26.13.1 | ci.yml aktif; deploy.yml nonaktif (`if: false`) |
+| Desktop | `c366827` 2026-11-30 | Electron 44.5.1 · React 19.3.0 · Vite 7               | Belum ada pipeline rilis yang disetujui         |
+| Mobile  | `d655b59` 2026-11-30 | Flutter · Dart 3.11.5                                 | Belum ada pipeline rilis yang disetujui         |
+| Backend | `e767383` 2026-11-30 | Elysia 1.4.30 · Bun                                   | Belum ada pipeline rilis yang disetujui         |
+| E2E     | `a09ace0` 2026-11-30 | web 16 · desktop 11 · mobile 5 · api 1                | e2e.yml nonaktif (disabled_manually)            |
 
 <!-- kopdig-autosync:snapshot:end -->
 
