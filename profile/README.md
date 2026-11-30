@@ -2,29 +2,34 @@
 
 > Sistem manajemen koperasi siswa digital untuk web, desktop, dan mobile. Ketiganya berbagi backend API dan database PostgreSQL; backend menjadi source of truth untuk data dan business rule.
 
+<!-- kopdig-autosync:badges:start -->
+
 [![Web](https://img.shields.io/badge/Web-Next.js%2016-000?logo=next.js)](https://github.com/kopdig/kopdig-web)
 [![Desktop](https://img.shields.io/badge/Desktop%20POS-Electron%2044-47848F?logo=electron)](https://github.com/kopdig/kopdig-desktop)
 [![Mobile](https://img.shields.io/badge/Mobile-Flutter-02569B?logo=flutter)](https://github.com/kopdig/kopdig-mobile)
 [![Backend](https://img.shields.io/badge/Backend-ElysiaJS%20%2B%20Bun-fff?logo=bun)](https://github.com/kopdig/kopdig-backend)
 [![License](https://img.shields.io/badge/License-Proprietary-red)](LICENSE)
+<!-- kopdig-autosync:badges:end -->
 
-<!-- kopdig-autosync:start -->
+<!-- kopdig-autosync:snapshot:start -->
 
 ### Snapshot repo (auto)
 
 Diperbarui otomatis setiap Senin 07.00 UTC oleh `sync-profile-readme.yml`. Sumber angka dan versi adalah checkout repo pada workflow; narasi di bawah tetap dipelihara manual.
 
-| Repo    | HEAD terbaru         | Stack / cakupan                                        | Pipeline                                        |
-| ------- | -------------------- | ------------------------------------------------------ | ----------------------------------------------- |
-| Web     | `fe79473` 2026-11-30 | Next 16.4.6 · React ^19.3.1 · Bun 1.4.4 · Node 26.13.1 | ci.yml aktif; deploy.yml nonaktif (`if: false`) |
-| Desktop | `67d1e21` 2026-11-22 | Electron ^44.5.1 · React ^19.3.0 · Vite ^7             | Belum ada pipeline rilis yang disetujui         |
-| Mobile  | `06266b5` 2026-11-12 | Flutter · Dart ^3.11.5                                 | Belum ada pipeline rilis yang disetujui         |
-| Backend | `37f6c96` 2026-11-07 | Elysia ^1.4.30 · Bun                                   | Belum ada pipeline rilis yang disetujui         |
-| E2E     | `b8c827b` 2026-11-26 | web 16 · desktop 11 · mobile 2 · api 1                 | e2e.yml aktif                                   |
+| Repo    | HEAD terbaru         | Stack / cakupan                                       | Pipeline                                        |
+| ------- | -------------------- | ----------------------------------------------------- | ----------------------------------------------- |
+| Web     | `fe79473` 2026-11-30 | Next 16.4.6 · React 19.3.1 · Bun 1.4.4 · Node 26.13.1 | ci.yml aktif; deploy.yml nonaktif (`if: false`) |
+| Desktop | `67d1e21` 2026-11-22 | Electron 44.5.1 · React 19.3.0 · Vite 7               | Belum ada pipeline rilis yang disetujui         |
+| Mobile  | `06266b5` 2026-11-12 | Flutter · Dart 3.11.5                                 | Belum ada pipeline rilis yang disetujui         |
+| Backend | `37f6c96` 2026-11-07 | Elysia 1.4.30 · Bun                                   | Belum ada pipeline rilis yang disetujui         |
+| E2E     | `b8c827b` 2026-11-26 | web 16 · desktop 11 · mobile 2 · api 1                | e2e.yml aktif                                   |
 
-<!-- kopdig-autosync:end -->
+<!-- kopdig-autosync:snapshot:end -->
 
 ## Ringkasan Platform
+
+<!-- kopdig-autosync:platform:start -->
 
 | Platform    | Framework / Stack                                 | Bahasa     | Status                                                                                                     | Fitur utama                                                                                                             | Repository                                                         |
 | ----------- | ------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
@@ -32,8 +37,10 @@ Diperbarui otomatis setiap Senin 07.00 UTC oleh `sync-profile-readme.yml`. Sumbe
 | Desktop POS | Electron 44 + React 19 + Vite 7                   | TypeScript | Alur lokal tersedia: login, shift, kasir, pembayaran, scanner; API layer masih kosong                      | Target offline-first dengan SQLite lokal, barcode, receipt printer; integrasi backend menunggu contract                 | [kopdig-desktop](https://github.com/kopdig/kopdig-desktop)         |
 | Mobile      | Flutter + Dart 3.11                               | Dart       | Layer-first: BLoC, service, screen auth/OTP/POS; scope monitoring PRD belum divalidasi                     | Splash, login, OTP, POS; target portable stock dan report monitoring                                                    | [kopdig-mobile](https://github.com/kopdig/kopdig-mobile)           |
 | Backend     | ElysiaJS + Bun + PostgreSQL + Drizzle ORM         | TypeScript | API dan database schema tersedia; integration/deployment detail tetap ikuti contract dan keputusan terbaru | Auth, catalog, stock, shift, transaction, offline sync, cashbook, reports, export, audit, notification                  | [kopdig-backend](https://github.com/kopdig/kopdig-backend)         |
-| E2E         | Playwright + Bun                                  | TypeScript | Suite Web, Desktop, Flutter-web, dan health API aktif                                                      | 16 kasus Web (Chromium/Firefox/WebKit + mobile viewport), 11 Desktop, 5 Mobile-web, 1 API health; native Flutter opt-in | [kopdig-e2e-testing](https://github.com/kopdig/kopdig-e2e-testing) |
+| E2E         | Playwright + Bun                                  | TypeScript | Suite Web, Desktop, Flutter-web, dan health API aktif                                                      | 16 kasus Web (Chromium/Firefox/WebKit + mobile viewport), 11 Desktop, 2 Mobile-web, 1 API health; native Flutter opt-in | [kopdig-e2e-testing](https://github.com/kopdig/kopdig-e2e-testing) |
 | Device Hub  | Vite 8 + React 19 + TypeScript                    | TypeScript | Companion portal; hygiene repository belum beres                                                           | Single entry point ke KOPDIG client dan backend health check                                                            | [kopdig-software](https://github.com/kopdig/kopdig-software)       |
+
+<!-- kopdig-autosync:platform:end -->
 
 ## Tentang KOPDIG
 
@@ -148,19 +155,23 @@ Web memakai Next.js 16 App Router sebagai Dashboard Admin. Route yang tersedia: 
 
 ### Tech Stack
 
-| Komponen               | Teknologi                                                   |
-| ---------------------- | ----------------------------------------------------------- |
-| Framework              | Next.js 16 App Router (`standalone`)                        |
-| Runtime                | React 19 + TypeScript strict                                |
-| Styling                | Tailwind CSS 4                                              |
-| Client state           | Zustand 5 (tanpa cart POS di repo ini)                      |
-| Server state           | TanStack React Query 5                                      |
-| Validation             | Zod 4 di Web application boundary                           |
-| Animation/notification | Framer Motion, Sonner                                       |
-| Build                  | Bun 1.4.4+; Node.js 26.13.1+; image runtime Node 26.13.1    |
-| Test                   | Vitest 5, Testing Library, MSW, happy-dom                   |
-| Quality                | Oxlint, ESLint, Biome, Prettier, Knip, Husky + lint-staged  |
-| Container              | Docker multi-stage; deploy workflow masih menunggu decision |
+<!-- kopdig-autosync:webStack:start -->
+
+| Komponen               | Teknologi                                                               |
+| ---------------------- | ----------------------------------------------------------------------- |
+| Framework              | Next.js 16 App Router (`standalone`)                                    |
+| Runtime                | React 19 + TypeScript strict                                            |
+| Styling                | Tailwind CSS 4                                                          |
+| Client state           | Zustand 5 (tanpa cart POS di repo ini)                                  |
+| Server state           | TanStack React Query 5                                                  |
+| Validation             | Zod 4 di Web application boundary                                       |
+| Animation/notification | Framer Motion 14, Sonner 2                                              |
+| Build                  | Bun 1.4.4+; Node.js 26.13.1+; image runtime Node 26.13.1                |
+| Test                   | Vitest 5, Testing Library, MSW, happy-dom                               |
+| Quality                | Oxlint 1, ESLint 10, Biome 2, Prettier 3, Knip 6, Husky 9 + lint-staged |
+| Container              | Docker multi-stage; deploy workflow masih menunggu decision             |
+
+<!-- kopdig-autosync:webStack:end -->
 
 ### Local Run
 
@@ -208,6 +219,8 @@ PostgreSQL (shared data); local/offline SQLite adalah POS requirement yang masih
 
 ### Tech Stack
 
+<!-- kopdig-autosync:desktopStack:start -->
+
 | Komponen        | Teknologi                                             |
 | --------------- | ----------------------------------------------------- |
 | Shell           | Electron 44                                           |
@@ -215,6 +228,8 @@ PostgreSQL (shared data); local/offline SQLite adalah POS requirement yang masih
 | Build           | `electron-vite` 5 + Vite 7                            |
 | Styling         | Tailwind CSS 4                                        |
 | Package manager | Bun (satu-satunya package manager yang didukung repo) |
+
+<!-- kopdig-autosync:desktopStack:end -->
 
 ### Local Run
 
@@ -230,14 +245,18 @@ Repository memakai Flutter dengan layout layer-first (`lib/bloc`, `lib/configs`,
 
 ### Tech Stack
 
-| Komponen  | Teknologi                              |
-| --------- | -------------------------------------- |
-| Framework | Flutter                                |
-| SDK       | Dart `^3.11.5`                         |
-| State     | `flutter_bloc`, `equatable`            |
-| HTTP      | `dio`                                  |
-| Utilities | `intl`, `get_it`, `shared_preferences` |
-| Target    | Android + iOS (repository target)      |
+<!-- kopdig-autosync:mobileStack:start -->
+
+| Komponen  | Teknologi                                           |
+| --------- | --------------------------------------------------- |
+| Framework | Flutter                                             |
+| SDK       | Dart 3.11.5                                         |
+| State     | flutter_bloc 9.1.1, equatable 3.0.0                 |
+| HTTP      | dio 5.11.1                                          |
+| Utilities | intl 0.20.3, get_it 9.3.0, shared_preferences 2.5.6 |
+| Target    | Android + iOS (repository target)                   |
+
+<!-- kopdig-autosync:mobileStack:end -->
 
 ### Next Steps
 
@@ -249,12 +268,16 @@ Repository memakai Flutter dengan layout layer-first (`lib/bloc`, `lib/configs`,
 
 Repository terpisah berisi cross-platform Playwright suite. Web, Desktop, Mobile (Flutter-web canvas smoke), dan API health memiliki suite; native Flutter `integration_test` masih opt-in.
 
+<!-- kopdig-autosync:e2e:start -->
+
 | Service | Browser / Engine            | Coverage                                                     |
 | ------- | --------------------------- | ------------------------------------------------------------ |
 | Web     | Chromium / Firefox / WebKit | 16 kasus; mobile viewport; dev/staging smoke Chromium        |
 | Desktop | Chromium bawaan Electron    | 11 kasus; mode dev dan packaged                              |
-| Mobile  | Pixel 7 (Flutter-web)       | 5 kasus canvas boot; native runner opt-in                    |
+| Mobile  | Pixel 7 (Flutter-web)       | 2 `test(` di `src/tests/mobile`; native runner opt-in        |
 | Backend | HTTP                        | 1 `/health` smoke opt-in; full API suite ada di repo backend |
+
+<!-- kopdig-autosync:e2e:end -->
 
 ### Local Run
 
@@ -400,25 +423,29 @@ Web dev dapat berjalan tanpa backend, tetapi handler MSW belum ada. Production m
 
 ## CI/CD Status
 
+<!-- kopdig-autosync:ci:start -->
+
 Rancangan organisasi ada di [CI/CD design](https://github.com/kopdig/.github/blob/main/docs/superpowers/specs/2026-11-11-org-cicd-design.md), status **draft**: keputusan review sudah dicatat, tapi sebagian besar prasyarat belum terpenuhi dan workflow organisasi belum dibuat.
 
-- Web: `ci.yml` aktif pada push/PR ke `main` dan `development`; `release.yml` untuk tag `v*` dengan `RELEASE_ENABLED=true`; `deploy.yml` dinonaktifkan (`if: false`) sampai D-025. Branch `staging` bukan pemicu CI saat ini.
-- E2E: `e2e.yml` berjalan pada push ke `development`/`staging`/`main`, jadwal nightly, dan `workflow_dispatch`; tidak ada dispatch lintas-repo pada PR.
-- Backend, Desktop, Mobile, Device Hub: belum ada pipeline rilis yang disepakati di rancangan ini.
+- Web: `ci.yml` aktif pada push/PR ke `main` dan `development`; `release.yml` aktif untuk tag `v*` dengan `RELEASE_ENABLED=true`; `deploy.yml` nonaktif (`if: false`) sampai D-025. Branch `staging` bukan pemicu CI saat ini.
+- E2E: `e2e.yml` aktif pada push ke `development`/`staging`/`main`, jadwal nightly, dan `workflow_dispatch`; tidak ada dispatch lintas-repo pada PR.
+- Backend, Desktop, Mobile, Device Hub: belum ada pipeline rilis yang disetujui di rancangan ini.
 - Prasyarat fase 1: VPS + secret deploy, stub `API_ORIGIN` untuk staging, branch protection, dan prosedur migrasi manual backend. Jangan anggap staging/produksi sudah aktif.
 
+<!-- kopdig-autosync:ci:end -->
+
 ## Repository Structure
+
+<!-- kopdig-autosync:tree:start -->
 
 ```text
 kopdig/
 ├── .github/                 ← org profile
 ├── kopdig-backend/          ← ElysiaJS + PostgreSQL + Drizzle
-│   ├── src/modules/         ← auth, users, devices, catalog, inventory, shifts, sales, sync,
-│   │                         returns, cashbook, consignment, reports, settings, notifications,
-│   │                         realtime, audit, payments
+│   ├── src/modules/         ← audit, auth, cashbook, catalog, consignment, devices, inventory, notifications, payments, realtime, reports, returns, sales, settings, shifts, sync, users
 │   └── drizzle/             ← PostgreSQL migration
 ├── kopdig-web/              ← Next.js 16 + React 19 Dashboard Admin
-│   ├── src/app/             ← dashboard, auth, public, splash, api/health
+│   ├── src/app/             ← (auth), (dashboard), (public), api, splash
 │   ├── src/components/      ← layout, provider, UI component
 │   └── src/features/        ← auth, dashboard, landing
 ├── kopdig-desktop/          ← Electron POS (login, shift, kasir, pembayaran lokal)
@@ -427,6 +454,8 @@ kopdig/
 ├── kopdig-e2e-testing/      ← Playwright Web, Desktop, Mobile-web, API health
 └── kopdig-software/         ← Device Hub portal terpisah
 ```
+
+<!-- kopdig-autosync:tree:end -->
 
 ## Roadmap
 
@@ -441,13 +470,17 @@ Rencana ini mengikuti platform split dan terkini PRD blocker; actual status ada 
 
 ## Tech Stack Summary
 
+<!-- kopdig-autosync:techSummary:start -->
+
 | Layer       | Technology                                                                                  |
 | ----------- | ------------------------------------------------------------------------------------------- |
-| Backend     | ElysiaJS + Bun + PostgreSQL + Drizzle ORM; JWT, TypeBox, `postgres.js`                      |
-| Web         | Next.js 16 + React 19 + TypeScript + Tailwind 4 + Zustand + TanStack Query                  |
+| Backend     | ElysiaJS 1 + Bun + PostgreSQL + Drizzle ORM; JWT, TypeBox, `postgres.js`                    |
+| Web         | Next.js 16 + React 19 + TypeScript + Tailwind 4 + Zustand 5 + TanStack Query 5              |
 | Desktop     | Electron 44 + React 19 + TypeScript 5.9 + `electron-vite` 5 + Vite 7                        |
-| Mobile      | Flutter + Dart `^3.11.5`; BLoC, Dio, GetIt                                                  |
-| Testing     | Vitest 5 + Testing Library (Web), Playwright (E2E), Bun test (Backend)                      |
+| Mobile      | Flutter + Dart 3.11.5; BLoC, Dio, GetIt                                                     |
+| Testing     | Vitest 5 + Testing Library (Web), Playwright 1 (E2E), Bun test (Backend)                    |
 | DevOps      | Docker multi-stage (Web), GitHub Actions/CI per repository; deployment per terkini decision |
 | Lint/format | Oxlint, ESLint, Biome, Prettier, Knip (mainly Web); per-repo tooling berbeda                |
 | Device Hub  | Vite 8 + React 19 + TypeScript + Tailwind CSS 4                                             |
+
+<!-- kopdig-autosync:techSummary:end -->
