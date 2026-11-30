@@ -10,14 +10,14 @@
 
 ## Ringkasan Platform
 
-| Platform    | Framework / Stack                                 | Bahasa     | Status                                                                                                     | Fitur utama                                                                                                                                      | Repository                                                         |
-| ----------- | ------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
-| Web         | Next.js 16 App Router + React 19 + Tailwind CSS 4 | TypeScript | Fondasi dashboard tersedia; API integration menunggu contract                                              | Dashboard Admin v1: sales/stock summary, catalog, stock movements, basic reports. Route `/cashier` adalah local prototype, bukan production POS. | [kopdig-web](https://github.com/kopdig/kopdig-web)                 |
-| Desktop POS | Electron 44 + React 19 + Vite 7                   | TypeScript | Fondasi aplikasi tersedia; business feature masih dalam pengembangan                                       | Offline-first POS, local SQLite, barcode scanner, receipt printer, operasi shift                                                                 | [kopdig-desktop](https://github.com/kopdig/kopdig-desktop)         |
-| Mobile      | Flutter                                           | Dart       | Struktur Flutter tersedia; fitur monitoring masih dalam pengembangan                                       | Portable stock dan report monitoring                                                                                                             | [kopdig-mobile](https://github.com/kopdig/kopdig-mobile)           |
-| Backend     | ElysiaJS + Bun + PostgreSQL + Drizzle ORM         | TypeScript | API dan database schema tersedia; integration/deployment detail tetap ikuti contract dan keputusan terbaru | Auth, catalog, stock, shift, transaction, offline sync, cashbook, reports, export, audit, notification                                           | [kopdig-backend](https://github.com/kopdig/kopdig-backend)         |
-| E2E         | Playwright + Bun                                  | TypeScript | Smoke test Web dan Desktop; Mobile placeholder                                                             | Web Chromium/Firefox/WebKit; Desktop Chromium/Electron dev dan packaged                                                                          | [kopdig-e2e-testing](https://github.com/kopdig/kopdig-e2e-testing) |
-| Device Hub  | Vite + React 19 + TypeScript                      | TypeScript | Companion application portal                                                                               | Single entry point ke KOPDIG client dan backend health check                                                                                     | [kopdig-software](https://github.com/kopdig/kopdig-software)       |
+| Platform    | Framework / Stack                                 | Bahasa     | Status                                                                                                     | Fitur utama                                                                                                             | Repository                                                         |
+| ----------- | ------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Web         | Next.js 16 App Router + React 19 + Tailwind CSS 4 | TypeScript | Dashboard, auth, dan public page tersedia; data live belum terhubung                                       | Dashboard eksekutif berlabel `Data contoh`; landing, auth shell, halaman publik. Prototipe `/cashier` sudah dihapus.    | [kopdig-web](https://github.com/kopdig/kopdig-web)                 |
+| Desktop POS | Electron 44 + React 19 + Vite 7                   | TypeScript | Alur lokal tersedia: login, shift, kasir, pembayaran, scanner; API layer masih kosong                      | Target offline-first dengan SQLite lokal, barcode, receipt printer; integrasi backend menunggu contract                 | [kopdig-desktop](https://github.com/kopdig/kopdig-desktop)         |
+| Mobile      | Flutter + Dart 3.11                               | Dart       | Layer-first: BLoC, service, screen auth/OTP/POS; scope monitoring PRD belum divalidasi                     | Splash, login, OTP, POS; target portable stock dan report monitoring                                                    | [kopdig-mobile](https://github.com/kopdig/kopdig-mobile)           |
+| Backend     | ElysiaJS + Bun + PostgreSQL + Drizzle ORM         | TypeScript | API dan database schema tersedia; integration/deployment detail tetap ikuti contract dan keputusan terbaru | Auth, catalog, stock, shift, transaction, offline sync, cashbook, reports, export, audit, notification                  | [kopdig-backend](https://github.com/kopdig/kopdig-backend)         |
+| E2E         | Playwright + Bun                                  | TypeScript | Suite Web, Desktop, Flutter-web, dan health API aktif                                                      | 16 kasus Web (Chromium/Firefox/WebKit + mobile viewport), 11 Desktop, 5 Mobile-web, 1 API health; native Flutter opt-in | [kopdig-e2e-testing](https://github.com/kopdig/kopdig-e2e-testing) |
+| Device Hub  | Vite 8 + React 19 + TypeScript                    | TypeScript | Companion portal; hygiene repository belum beres                                                           | Single entry point ke KOPDIG client dan backend health check                                                            | [kopdig-software](https://github.com/kopdig/kopdig-software)       |
 
 ## Tentang KOPDIG
 
@@ -119,32 +119,31 @@ Tidak ada daftar username/password bersama untuk deployment. Local seed memakai 
 
 ## Web
 
-Web memakai Next.js 16 App Router sebagai Dashboard Admin. Fondasi UI, dashboard, API client, auth shell, dan local prototype tersedia. PRD menetapkan Web bukan POS dan bukan authoritative data store; actual data, role, dan permission integration harus mengikuti backend contract.
+Web memakai Next.js 16 App Router sebagai Dashboard Admin. Route yang tersedia: landing, splash, dashboard eksekutif, auth/public page, dan `/api/health`. Prototipe kasir lama sudah dihapus. Web bukan POS dan bukan authoritative data store; data live, sesi BFF, role, dan permission integration masih terbuka (D-028).
 
 ### Features
 
 - Emerald `#059669` design system, reusable UI component, serta fondasi loading/empty/error state.
-- Dashboard v1: presentational sales/stock summary, catalog, stock list/movement, dan basic reports.
-- Temporary UI boleh memakai synthetic fixture berlabel `Data contoh`; fixture bukan official KPI, real number, atau business rule.
-- Route `/cashier` yang ada adalah old prototype/scaffold, bukan production POS. Offline-first POS, scanner, printer, dan cashier operation dimiliki Desktop.
-- Auth UI tersedia, tetapi account/role contract masih perlu diselaraskan dengan backend; Web tidak mengasumsikan semua flow sudah integrated.
-- Centralized API client; jangan membuat ad-hoc endpoint atau payload sebelum contract disepakati. MSW dipakai untuk development mock.
-- Multi-stage Docker tersedia. Deployment/hosting belum dianggap final decision; lihat Web repository docs.
+- Dashboard v1: statistik penjualan/stok dan sales trend berlabel `Data contoh`; belum ada catalog, stock list/movement, atau report screen.
+- Fixture tidak boleh disajikan sebagai KPI, angka nyata, atau business rule.
+- Auth UI (login, register, forgot/reset password, OTP, forbidden) tersedia; integrasi session/BFF dan permission belum final.
+- Centralized API client; jangan membuat ad-hoc endpoint atau payload sebelum contract disepakati. MSW bootstrap tersedia tetapi belum punya handler/data mock.
+- Multi-stage Docker tersedia; `API_ORIGIN` dibakukan saat build dan divalidasi saat start. Deploy workflow sengaja dinonaktifkan sampai D-025 selesai.
 
 ### Tech Stack
 
 | Komponen               | Teknologi                                                   |
 | ---------------------- | ----------------------------------------------------------- |
-| Framework              | Next.js 16 App Router                                       |
+| Framework              | Next.js 16 App Router (`standalone`)                        |
 | Runtime                | React 19 + TypeScript strict                                |
 | Styling                | Tailwind CSS 4                                              |
-| Client state           | Zustand 5; cart hanya state prototype kasir lokal           |
+| Client state           | Zustand 5 (tanpa cart POS di repo ini)                      |
 | Server state           | TanStack React Query 5                                      |
 | Validation             | Zod 4 di Web application boundary                           |
 | Animation/notification | Framer Motion, Sonner                                       |
-| Build                  | Bun 1.3+; Node.js 24+ untuk build, image runtime Node 26    |
-| Test                   | Vitest 5, Testing Library, MSW                              |
-| Quality                | Oxlint, ESLint, Biome, Prettier, Knip                       |
+| Build                  | Bun 1.4.4+; Node.js 26.13.1+; image runtime Node 26.13.1    |
+| Test                   | Vitest 5, Testing Library, MSW, happy-dom                   |
+| Quality                | Oxlint, ESLint, Biome, Prettier, Knip, Husky + lint-staged  |
 | Container              | Docker multi-stage; deploy workflow masih menunggu decision |
 
 ### Local Run
@@ -165,7 +164,7 @@ bun run audit:fast # oxlint + typecheck
 
 ## Desktop
 
-Electron 44, React 19, TypeScript, Vite 7, dan Tailwind CSS 4 menjadi fondasi Desktop POS. Repository README menyatakan scaffold sudah terverifikasi, tetapi business feature belum ada. PRD menetapkan Desktop sebagai owner offline-first POS; jangan menyamakan fondasi yang ada dengan production-ready POS.
+Electron 44, React 19, TypeScript, Vite 7 (via `electron-vite`), dan Tailwind CSS 4 menjadi fondasi Desktop POS. Renderer sudah memuat alur login, open shift, kasir, pembayaran tunai/QRIS, dan modal scanner barcode secara lokal. Layer API service (`src/renderer/src/services/`) masih kosong dan belum ada IPC channel terdaftar. PRD menetapkan Desktop sebagai owner offline-first POS; jangan menyamakan fondasi yang ada dengan production-ready POS.
 
 ### Process Architecture
 
@@ -211,7 +210,7 @@ bun run dev   # Electron + Vite dev server
 
 ## Mobile
 
-Repository memakai Flutter. README masih Flutter template, sedangkan code structure sudah memiliki `core/` dan area `features/pos/`; jangan menganggap aplikasi sudah memiliki production business flow. PRD scope untuk Mobile adalah portable stock dan report monitoring.
+Repository memakai Flutter dengan layout layer-first (`lib/bloc`, `lib/configs`, `lib/cores`, `lib/presentations`, `lib/utilities`). Layar yang ada: splash, login, forgot password, OTP, dan POS. Jangan menganggap aplikasi sudah memiliki production business flow. PRD scope untuk Mobile adalah portable stock dan report monitoring.
 
 ### Tech Stack
 
@@ -226,19 +225,20 @@ Repository memakai Flutter. README masih Flutter template, sedangkan code struct
 
 ### Next Steps
 
-1. Validasi stock/report monitoring scope dan current implementation status pada Mobile repository.
+1. Validasi stock/report monitoring scope pada Mobile repository; layar POS saat ini belum tentu sesuai PRD.
 2. Sepakati API dan role contract sebelum data integration.
 3. Lengkapi authentication flow, loading/error state, serta device testing sesuai prioritas Mobile team.
 
 ## E2E Testing
 
-Repository terpisah berisi cross-platform Playwright smoke test. Web dan Desktop memiliki suite; Mobile sengaja masih placeholder/skip.
+Repository terpisah berisi cross-platform Playwright suite. Web, Desktop, Mobile (Flutter-web canvas smoke), dan API health memiliki suite; native Flutter `integration_test` masih opt-in.
 
-| Service | Browser / Engine            | Coverage                                        |
-| ------- | --------------------------- | ----------------------------------------------- |
-| Web     | Chromium / Firefox / WebKit | Browser matrix; dev/staging smoke Chromium saja |
-| Desktop | Chromium bawaan Electron    | Mode dev dan packaged                           |
-| Mobile  | n/a                         | Placeholder; skipped by design saat ini         |
+| Service | Browser / Engine            | Coverage                                                     |
+| ------- | --------------------------- | ------------------------------------------------------------ |
+| Web     | Chromium / Firefox / WebKit | 16 kasus; mobile viewport; dev/staging smoke Chromium        |
+| Desktop | Chromium bawaan Electron    | 11 kasus; mode dev dan packaged                              |
+| Mobile  | Pixel 7 (Flutter-web)       | 5 kasus canvas boot; native runner opt-in                    |
+| Backend | HTTP                        | 1 `/health` smoke opt-in; full API suite ada di repo backend |
 
 ### Local Run
 
@@ -248,6 +248,7 @@ bun run setup          # install + playwright install --with-deps
 cp .env.example .env
 bun run doctor         # cek env/config
 bun run test:smoke     # smoke Web + Desktop
+bun run test:mobile    # build Flutter web dari ../kopdig-mobile lalu smoke
 ```
 
 ### User Flows
@@ -333,24 +334,23 @@ Web menunggu role mapping dan final API contract; jangan menyimpulkan UI matrix 
 
 ## Feature Comparison per Platform
 
-| Fitur                         | Web Dashboard                                             | Desktop POS                                   | Mobile                           |
-| ----------------------------- | --------------------------------------------------------- | --------------------------------------------- | -------------------------------- |
-| Sales/stock summary dashboard | Baseline UI; actual data menunggu API                     | Bukan primary focus                           | Portable monitoring sesuai scope |
-| Cashier/transaction input     | Bukan final scope; `/cashier` hanya prototype             | POS owner, offline-first                      | Bukan primary PRD scope          |
-| Scanner/printer/receipt       | Tidak                                                     | Desktop owner                                 | Tidak                            |
-| Master product                | Dashboard/admin UI sesuai contract                        | Konsumsi POS catalog                          | Lihat bila scope/API disetujui   |
-| Stock movement dan monitoring | Summary/list/report; fixture atau API data sesuai status  | POS dan stock operation sesuai implementation | Portable monitoring              |
-| Shift dan reconciliation      | Read-only monitoring setelah endpoint/permission tersedia | Shift operation                               | Belum ditetapkan                 |
-| Report                        | Baseline dashboard/basic report                           | POS operational flow                          | Portable monitoring              |
-| Offline-first                 | Tidak                                                     | Primary Desktop scope + Backend sync          | Belum ditetapkan                 |
-| E2E test                      | Ya                                                        | Ya                                            | Placeholder/skip                 |
+| Fitur                         | Web Dashboard                                              | Desktop POS                                     | Mobile                                       |
+| ----------------------------- | ---------------------------------------------------------- | ----------------------------------------------- | -------------------------------------------- |
+| Sales/stock summary dashboard | Baseline UI berlabel `Data contoh`; data live menunggu API | Bukan primary focus                             | Portable monitoring sesuai scope             |
+| Cashier/transaction input     | Prototipe lama sudah dihapus; bukan scope Web              | UI kasir lokal; POS owner, target offline-first | Screen POS ada, scope PRD belum diverifikasi |
+| Scanner/printer/receipt       | Tidak                                                      | Scanner UI ada; printer/sync belum terhubung    | Tidak                                        |
+| Master product                | Belum ada screen; menunggu contract                        | Konsumsi POS catalog; API layer masih kosong    | Lihat bila scope/API disetujui               |
+| Stock movement dan monitoring | Belum ada screen dedicated                                 | POS dan stock operation sesuai implementation   | Portable monitoring                          |
+| Shift dan reconciliation      | Belum ada; menunggu endpoint/permission                    | Open shift lokal; close/reconcile menyusul      | Belum ditetapkan                             |
+| Report                        | Dashboard eksekutif saja                                   | POS operational flow                            | Portable monitoring                          |
+| Offline-first                 | Tidak                                                      | Primary Desktop scope + Backend sync            | Belum ditetapkan                             |
+| E2E test                      | Ya                                                         | Ya                                              | Flutter-web smoke; native opt-in             |
 
 ## Development Setup
 
 ### Prerequisites
 
-- Bun 1.3+ untuk Web; lihat repository README masing-masing untuk actual minimum version.
-- Node.js 24+ untuk Web development/build; Web container saat ini memakai Node 26.
+- Bun 1.4.4+ dan Node.js 26.13.1+ untuk Web; E2E memakai versi yang sama.
 - Local/reachable PostgreSQL untuk menjalankan Backend; Supabase project bukan active backend prerequisite.
 - Docker opsional untuk build Web image.
 - Flutter SDK opsional untuk develop Mobile.
@@ -380,7 +380,16 @@ NEXT_PUBLIC_ENABLE_MOCKS=true
 AUTH_GUARD=off
 ```
 
-Web dev dapat berjalan dengan mock tanpa backend. Production memerlukan konfigurasi `API_ORIGIN` yang konsisten saat build/start; lihat Web README untuk full rule.
+Web dev dapat berjalan tanpa backend, tetapi handler MSW belum ada. Production memerlukan konfigurasi `API_ORIGIN` yang konsisten saat build/start; lihat Web README untuk full rule.
+
+## CI/CD Status
+
+Rancangan organisasi ada di [CI/CD design](https://github.com/kopdig/.github/blob/main/docs/superpowers/specs/2026-11-11-org-cicd-design.md), status **draft**: keputusan review sudah dicatat, tapi sebagian besar prasyarat belum terpenuhi dan workflow organisasi belum dibuat.
+
+- Web: `ci.yml` aktif pada push/PR ke `main` dan `development`; `release.yml` untuk tag `v*` dengan `RELEASE_ENABLED=true`; `deploy.yml` dinonaktifkan (`if: false`) sampai D-025. Branch `staging` bukan pemicu CI saat ini.
+- E2E: `e2e.yml` berjalan pada push ke `development`/`staging`/`main`, jadwal nightly, dan `workflow_dispatch`; tidak ada dispatch lintas-repo pada PR.
+- Backend, Desktop, Mobile, Device Hub: belum ada pipeline rilis yang disepakati di rancangan ini.
+- Prasyarat fase 1: VPS + secret deploy, stub `API_ORIGIN` untuk staging, branch protection, dan prosedur migrasi manual backend. Jangan anggap staging/produksi sudah aktif.
 
 ## Repository Structure
 
@@ -393,13 +402,13 @@ kopdig/
 │   │                         realtime, audit, payments
 │   └── drizzle/             ← PostgreSQL migration
 ├── kopdig-web/              ← Next.js 16 + React 19 Dashboard Admin
-│   ├── src/app/             ← dashboard, auth, public, dan `/cashier` prototype
+│   ├── src/app/             ← dashboard, auth, public, splash, api/health
 │   ├── src/components/      ← layout, provider, UI component
-│   └── src/features/        ← auth, dashboard, cashier prototype, landing
-├── kopdig-desktop/          ← Electron POS foundation
+│   └── src/features/        ← auth, dashboard, landing
+├── kopdig-desktop/          ← Electron POS (login, shift, kasir, pembayaran lokal)
 │   └── src/                 ← main, preload/contextBridge, renderer
-├── kopdig-mobile/           ← Flutter; core dan features/pos tersedia
-├── kopdig-e2e-testing/      ← Playwright Web + Desktop; Mobile placeholder
+├── kopdig-mobile/           ← Flutter; lib/bloc, cores, presentations
+├── kopdig-e2e-testing/      ← Playwright Web, Desktop, Mobile-web, API health
 └── kopdig-software/         ← Device Hub portal terpisah
 ```
 
@@ -409,7 +418,7 @@ Rencana ini mengikuti platform split dan terkini PRD blocker; actual status ada 
 
 - [ ] Desktop: kembangkan offline-first POS, SQLite/sync, transaction flow, shift, scanner, printer sesuai tim priority.
 - [ ] Mobile: validasi dan bangun portable stock/report monitoring; integration menunggu API contract.
-- [ ] Web: selesaikan Dashboard v1 dengan labeled fixture; connect actual data setelah endpoint/schema/role disepakati.
+- [ ] Web: bangun catalog, stock movement, dan report screen; ganti fixture dashboard dengan data live setelah endpoint/schema/role disepakati.
 - [ ] Web: reconciliation monitoring, Cash Book, audit, dan export hanya sesuai task/AC dan contract yang sudah disetujui.
 - [ ] E2E: perluas auth, transaction, admin CRUD, dan Mobile scenario ketika aplikasi siap diuji.
 - [ ] Tutup TBD: role mapping, cicilan/PII privacy, consignment formula, expiry alert, real-time definition, offline sync, backup/export, deployment.
@@ -425,4 +434,4 @@ Rencana ini mengikuti platform split dan terkini PRD blocker; actual status ada 
 | Testing     | Vitest 5 + Testing Library (Web), Playwright (E2E), Bun test (Backend)                      |
 | DevOps      | Docker multi-stage (Web), GitHub Actions/CI per repository; deployment per terkini decision |
 | Lint/format | Oxlint, ESLint, Biome, Prettier, Knip (mainly Web); per-repo tooling berbeda                |
-| Device Hub  | Vite + React 19 + TypeScript + Tailwind CSS 4                                               |
+| Device Hub  | Vite 8 + React 19 + TypeScript + Tailwind CSS 4                                             |
