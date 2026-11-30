@@ -16,6 +16,7 @@ concurrency:
 jobs:
   sync:
     name: Refresh repo snapshot
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -46,7 +47,7 @@ jobs:
         run: |
           set -euo pipefail
           node scripts/sync-profile-readme.mjs
-          npx --yes prettier@3 --write profile/README.md >/dev/null
+          npx --yes prettier@3.10.1 --write profile/README.md >/dev/null
 
       - name: Commit if changed
         run: |
