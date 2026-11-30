@@ -1,7 +1,8 @@
 # Design: CI/CD Organisasi KopDig
 
-> Status: **draft desain; keputusan review dicatat di §10**. Belum ada file workflow, branch rule, atau kode yang diubah.
+> Status: **draft desain; keputusan review dicatat di §10**. Workflow yang ada: `kopdig-web/.github/workflows/ci.yml` dan `deploy.yml` (nonaktif), `kopdig-e2e-testing/.github/workflows/e2e.yml`, serta `.github/workflows/sync-profile-readme.yml` (org). Belum ada workflow CI/release untuk Backend, Desktop, Mobile, dan Device Hub. Belum ada branch rule aktif.
 > Disusun 11 November 2026 dari percakapan brainstorming + pembacaan repository.
+> Dikoreksi 30 November 2026 terhadap keadaan repo saat ini (lihat catatan "Koreksi" per bagian).
 
 ## 1. Intent dan alasan
 
@@ -64,7 +65,7 @@ Dibaca dari repository, bukan asumsi:
 **kopdig-web**
 - Branch: `development` (integrasi), `staging` (pre-release), `main` (produksi), pola
   `feat/{epic}-{ac-id}-{initials}` dan `epic/{epic}-{initials}`.
-- CI ada: `.github/workflows/ci.yml` berjalan pada push/PR ke `main`, `development`, `staging`.
+- CI ada: `.github/workflows/ci.yml` berjalan pada push/PR ke `main` dan `development` (`ci.yml:4-7`); `staging` belum dipicu CI. *Koreksi: sebelumnya tertulis termasuk `staging`.*
   Job: `pr-title` (conventional commit), `pr-checks` (actionlint, gitleaks, `bun audit --prod`),
   `unit` (cermin `bun run validate`: typecheck, lint, format:check, lint:docs, knip,
   test:coverage, build:gate, check:size, check:boot).
@@ -81,7 +82,7 @@ Dibaca dari repository, bukan asumsi:
   sehingga **satu image melayani satu backend** (D-036).
 - `src/mocks/init.ts`: MSW hanya start kalau `NODE_ENV !== 'production'`; `Dockerfile` menghapus
   `public/mockServiceWorker.js` dari image.
-- `Dockerfile`: multi-stage, base image dikunci digest (bun 1.4.4, node:26-alpine), non-root,
+- `Dockerfile`: multi-stage, base image dikunci digest (bun 1.4.4, `node:26.13.1-alpine`, `Dockerfile:28`), non-root,
   `tini`, `HEALTHCHECK` ke `/api/health`.
 - `/api/health` sengaja publik dan statis (liveness container).
 - `src/proxy.ts`: guard rute optimistis berbasis keberadaan cookie sesi; `AUTH_GUARD=off` di dev.
@@ -103,11 +104,14 @@ Dibaca dari repository, bukan asumsi:
 - Backend memakai `RateLimiterMemory` dari `rate-limiter-flexible` (in-memory, per-process); tidak ada Redis di repository. Kasus e-letter disebut sebagai gejala masa lalu, bukan deskripsi arsitektur sekarang.
 - `docs/04-team/branch-protection.md` sudah memuat target resmi: 1 approval, dismiss stale
   approval, require Code Owners, enforce untuk administrator, pada `main`, `development`, dan
-  `staging`; required check bernama `Conventional PR title`, `DevSecOps`, `Quality Gates`.
-  Usulan di §7.2 harus menyelaraskan dokumen itu, bukan menggantikannya diam-diam.
-- `deploy.yml` yang ada membangun image di runner lalu `compose pull` + `up`; belum ada
-  `docker-compose.yml` di repo, dan langkah `docker image prune -f` dapat menghapus image
-  sebelumnya yang dibutuhkan rollback.
+  `staging`; required checks bernama `Conventional PR title`, `DevSecOps`, `Static Gates`, `Test and coverage`,
+  `Build and runtime gates` (`branch-protection.md:19-23`; nama job di `ci.yml:21,39,113,156,196`).
+  *Koreksi: nama lama sudah tidak ada lagi di dokumen maupun CI.* Usulan di §7.2 harus menyelaraskan dokumen itu, bukan menggantikannya diam-diam.
+- `deploy.yml` (nonaktif, `if: false` di `deploy.yml:45`) sudah membangun image, `compose pull` + `up`,
+  health wait, dan rollback ke tag sebelumnya (`deploy.yml:105-137`). Prune diubah menjadi
+  `docker image prune -f --filter "until=24h"` (`deploy.yml:137`), sehingga image tag sebelumnya
+  tetap disimpan. Belum ada `docker-compose.yml` di repo; itu tetap prasyarat rollback yang belum terpenuhi.
+  *Koreksi: catatan prune lama sudah tidak berlaku.*
 
 **Organisasi**
 - `.github/profile/README.md` sudah diperbarui mengikuti arsitektur terkini dan menghapus role
@@ -150,7 +154,7 @@ PR → development / staging / main
    ├── pr-title            (sudah ada)
    ├── pr-checks           (sudah ada: actionlint, gitleaks, bun audit)
    ├── unit / validate     (sudah ada, termasuk check:boot)
-   └── check:routes        (BARU: standalone server tanpa Docker; cek public-route HTML dan
+   └── check:routes        (sudah ada: standalone server tanpa Docker; cek public-route HTML dan
                             protected-route redirect; pelengkap check:boot, bukan browser console E2E)
                             Authenticated-route smoke butuh test account + auth contract (7.5)
 
@@ -184,7 +188,7 @@ lengkapi yang belum tertulis:
 - Larang push langsung, wajib PR; force-push dan hapus branch dimatikan.
 - `main`: 1 approval, dismiss stale approval, require Code Owners, enforce untuk administrator.
 - Required checks dinamai persis seperti job yang sudah ada: `Conventional PR title`,
-  `DevSecOps`, `Quality Gates` — plus job smoke baru bila diadopsi.
+  `DevSecOps`, `Static Gates`, `Test and coverage`, `Build and runtime gates` — plus job smoke baru bila diadopsi.
 - Squash merge; judul PR conventional commit (sudah ditegakkan `pr-title`).
 - Siapa yang boleh merge, dan apakah `staging`/`development` juga wajib approval, perlu
   dikonfirmasi PJ karena dokumen itu meminta approval di ketiganya.
@@ -229,7 +233,7 @@ Smoke pada PR punya biaya dan bentuk implementasi terbuka: build image kedua but
 server standalone bergaya `check:boot` lebih ringan dan tanpa Docker, tetapi bukan uji image Docker.
 Pilih sesuai sasaran gate; jangan menggandakan boot check tanpa nilai tambahan.
 
-**Pilihan fase 1**: bentuk `check:routes` sudah diimplementasikan di `kopdig-web` —
+**Pilihan fase 1**: bentuk `check:routes` sudah diimplementasikan di `kopdig-web` (`ci.yml:244-245`) —
 `scripts/check-route-smoke.ts` memakai server standalone hasil `build:gate` (tanpa Docker,
 tanpa browser), menambahkan job CI `Check standalone routes` setelah `check:boot`. Batasnya
 sengaja tercatat: ia memeriksa status HTTP, content-type HTML, dan redirect, bukan console
@@ -260,9 +264,9 @@ mekanisme cross-repo tersendiri.
   — bukan aturan teknis yang sulit ditegakkan.
 - Rollback = deploy ulang tag known-good sebelumnya, dan **harus pernah dicoba** sebelum
   presentasi. Syaratnya: image tag itu masih ada di VPS, dan Compose bisa diarahkan ulang ke tag
-  tersebut. Script deploy saat ini tidak boleh menjalankan `docker image prune -f` yang dapat
-  menghapus image yang jadi jalan keluar darurat. Belum ada `docker-compose.yml` di repo; itu
-  prasyarat rollback, bukan detail implementasi.
+  tersebut. Script deploy saat ini memakai `docker image prune -f --filter "until=24h"` (`deploy.yml:137`),
+  bukan `prune -f` tanpa batas; jangan sampai tag known-good ikut terhapus. Belum ada `docker-compose.yml`
+  di repo; itu prasyarat rollback, bukan detail implementasi.
 
 ### 7.7 Artefak dan naming
 
@@ -339,8 +343,7 @@ Belum ada workflow. Usulan minimum:
 
 ### 8.5 Device Hub (kopdig-software)
 
-- Blocker hygiene: repo belum punya `git remote origin`, dan `dist/` serta `node_modules/`
-  ter-commit. Ini harus dibereskan sebelum CI/release dari repo ini bisa berarti.
+- Blocker hygiene: repo belum punya `git remote origin`, dan ada WIP belum di-commit. Ini harus dibereskan sebelum CI/release dari repo ini bisa berarti.
 - CI pada PR: `typecheck`, `build`.
 - Deploy portal statis ke VPS yang sama (Caddy/Nginx) saat rilis.
 - Portal membaca daftar artifact rilis; belum ada keputusan apakah cukup GitHub Releases atau
@@ -374,7 +377,7 @@ prasyarat teknis/organisasinya terpenuhi.
    envelope) sebelum smoke test Web dijalankan terhadapnya.
 3. **Branch protection**: pakai `docs/04-team/branch-protection.md` apa adanya — 1 approval,
    Code Owners, dismiss stale approval, enforce untuk administrator, pada `main`, `development`,
-   `staging`; required checks `Conventional PR title`, `DevSecOps`, `Quality Gates` (+ job smoke
+   `staging`; required checks `Conventional PR title`, `DevSecOps`, `Static Gates`, `Test and coverage`, `Build and runtime gates` (+ job smoke
    bila diadopsi). Prasyarat: konfirmasi PJ sebelum rule diaktifkan, dan keputusan siapa yang
    boleh merge.
 4. **Smoke auth**: fase 1 cukup assert public route + redirect ke `/login`. Untuk mencakup halaman
@@ -389,8 +392,10 @@ prasyarat teknis/organisasinya terpenuhi.
 8. **VPS dan secret deploy** (D-025): `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, `VPS_PORT`,
    environment `production`, dan `vars.API_ORIGIN` belum ada. `docker-compose.yml` juga belum
    ada di repo — itu prasyarat rollback, bukan detail implementasi.
-9. **Smoke pada PR**: bentuknya belum dipilih — build image kedua dengan cache, atau standalone
-   server tanpa Docker. Jangan duplikasi `check:boot`.
-10. **`kopdig-software` readiness**: repo belum punya `git remote origin`, `dist/` dan
-    `node_modules/` ter-commit; branch naming berbeda dari Web (`main ← development ← feature/*`
+9. **Smoke pada PR**: *sudah terpenuhi* — `check:routes` (`ci.yml:244-245`) memakai standalone
+   server tanpa Docker sebagai pelengkap `check:boot`, bukan build image kedua. Batas kemampuan
+   tercatat di §7.5.
+10. **`kopdig-software` readiness**: repo belum punya `git remote origin`; ada WIP belum di-commit
+    (modified dan untracked, per cek `git status` 30 Nov 2026). `dist/` dan `node_modules/` tidak ter-commit
+    (sudah di `.gitignore`; *koreksi: sebelumnya tertulis ter-commit*). Branch naming berbeda dari Web (`main ← development ← feature/*`
     vs `feat/{epic}-{ac-id}-{initials}`). Bereskan sebelum fase 8.5.

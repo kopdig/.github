@@ -16,6 +16,7 @@ concurrency:
 jobs:
   sync:
     name: Refresh repo snapshot
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -40,13 +41,22 @@ jobs:
             git clone --depth 50 --quiet "https://x-access-token:${GH_TOKEN}@github.com/kopdig/${repo}.git" "repos/${repo}"
           done
 
+      - name: Setup Bun runtime
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.4
+
+      - name: Install E2E dependencies
+        working-directory: repos/kopdig-e2e-testing
+        run: bun install --frozen-lockfile
+
       - name: Regenerate snapshot
         env:
           KOPDIG_REPOS_DIR: repos
         run: |
           set -euo pipefail
           node scripts/sync-profile-readme.mjs
-          npx --yes prettier@3 --write profile/README.md >/dev/null
+          npx --yes prettier@3.10.1 --write profile/README.md >/dev/null
 
       - name: Commit if changed
         run: |

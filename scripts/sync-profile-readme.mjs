@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { countTests, workflowStatus } from "./sync-helpers.mjs";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const readmePath = join(repoRoot, "profile", "README.md");
@@ -50,29 +51,10 @@ function dirs(repo, rel) {
     .sort();
 }
 
-function walkTs(dir) {
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) return walkTs(path);
-    return entry.name.endsWith(".ts") ? [path] : [];
-  });
-}
-
-function countTests(surface) {
-  return walkTs(
-    join(repoDir("kopdig-e2e-testing"), "src", "tests", surface),
-  ).reduce(
-    (total, file) =>
-      total + (readFileSync(file, "utf8").match(/\btest\(/g) ?? []).length,
-    0,
-  );
-}
-
 function workflow(repo, file) {
   const text = readText(repo, join(".github", "workflows", file));
   if (!text) return "tidak ada";
-  return /if:\s*false/.test(text) ? "nonaktif (`if: false`)" : "aktif";
+  return workflowStatus(text, `${repo}:.github/workflows/${file}`);
 }
 
 function version(value) {
@@ -123,11 +105,12 @@ const backend = readJson("kopdig-backend");
 const e2e = readJson("kopdig-e2e-testing");
 const pubspec = readText("kopdig-mobile", "pubspec.yaml");
 const dartSdk = pubspecVersion(pubspec, "sdk");
+const e2eDir = repoDir("kopdig-e2e-testing");
 const counts = {
-  web: countTests("web"),
-  desktop: countTests("desktop"),
-  mobile: countTests("mobile"),
-  api: countTests("api"),
+  web: countTests(e2eDir, "web"),
+  desktop: countTests(e2eDir, "desktop"),
+  mobile: countTests(e2eDir, "mobile"),
+  api: countTests(e2eDir, "api"),
 };
 const dep = (pkg, name, scope = "dependencies") => pkg[scope]?.[name];
 
@@ -196,7 +179,7 @@ const blocks = {
           "Device Hub",
           "Vite 8 + React 19 + TypeScript",
           "TypeScript",
-          "Companion portal; hygiene repository belum beres",
+          "Companion portal; remote belum ada; WIP belum di-commit",
           "Single entry point ke KOPDIG client dan backend health check",
           "[kopdig-software](https://github.com/kopdig/kopdig-software)",
         ],
@@ -369,10 +352,10 @@ const blocks = {
 
   ci: () =>
     [
-      "Rancangan organisasi ada di [CI/CD design](https://github.com/kopdig/.github/blob/main/docs/superpowers/specs/2026-11-11-org-cicd-design.md), status **draft**: keputusan review sudah dicatat, tapi sebagian besar prasyarat belum terpenuhi dan workflow organisasi belum dibuat.",
+      "Rancangan organisasi ada di [CI/CD design](https://github.com/kopdig/.github/blob/main/docs/superpowers/specs/2026-11-11-org-cicd-design.md), status **draft**: keputusan review sudah dicatat, tapi sebagian besar prasyarat belum terpenuhi. Workflow sync profil (`sync-profile-readme.yml`) sudah aktif; pipeline rilis organisasi belum disetujui.",
       "",
       `- Web: \`ci.yml\` ${workflow("kopdig-web", "ci.yml")} pada push/PR ke \`main\` dan \`development\`; \`release.yml\` ${workflow("kopdig-web", "release.yml")} untuk tag \`v*\` dengan \`RELEASE_ENABLED=true\`; \`deploy.yml\` ${workflow("kopdig-web", "deploy.yml")} sampai D-025. Branch \`staging\` bukan pemicu CI saat ini.`,
-      `- E2E: \`e2e.yml\` ${workflow("kopdig-e2e-testing", "e2e.yml")} pada push ke \`development\`/\`staging\`/\`main\`, jadwal nightly, dan \`workflow_dispatch\`; tidak ada dispatch lintas-repo pada PR.`,
+      `- E2E: \`e2e.yml\` ${workflow("kopdig-e2e-testing", "e2e.yml")}. Saat aktif: push ke \`development\`/\`staging\`/\`main\`, jadwal nightly ke staging, dan \`workflow_dispatch\`. Saat ini tidak berjalan di GitHub (disabled manual); tidak ada dispatch lintas-repo pada PR.`,
       "- Backend, Desktop, Mobile, Device Hub: belum ada pipeline rilis yang disetujui di rancangan ini.",
       "- Prasyarat fase 1: VPS + secret deploy, stub `API_ORIGIN` untuk staging, branch protection, dan prosedur migrasi manual backend. Jangan anggap staging/produksi sudah aktif.",
     ].join("\n"),

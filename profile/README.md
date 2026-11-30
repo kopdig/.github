@@ -23,7 +23,7 @@ Diperbarui otomatis setiap Senin 07.00 UTC oleh `sync-profile-readme.yml`. Sumbe
 | Desktop | `67d1e21` 2026-11-22 | Electron 44.5.1 · React 19.3.0 · Vite 7               | Belum ada pipeline rilis yang disetujui         |
 | Mobile  | `06266b5` 2026-11-12 | Flutter · Dart 3.11.5                                 | Belum ada pipeline rilis yang disetujui         |
 | Backend | `37f6c96` 2026-11-07 | Elysia 1.4.30 · Bun                                   | Belum ada pipeline rilis yang disetujui         |
-| E2E     | `b8c827b` 2026-11-26 | web 16 · desktop 11 · mobile 2 · api 1                | e2e.yml aktif                                   |
+| E2E     | `b8c827b` 2026-11-26 | web 16 · desktop 11 · mobile 5 · api 1                | e2e.yml nonaktif (disabled_manually)            |
 
 <!-- kopdig-autosync:snapshot:end -->
 
@@ -37,8 +37,8 @@ Diperbarui otomatis setiap Senin 07.00 UTC oleh `sync-profile-readme.yml`. Sumbe
 | Desktop POS | Electron 44 + React 19 + Vite 7                   | TypeScript | Alur lokal tersedia: login, shift, kasir, pembayaran, scanner; API layer masih kosong                      | Target offline-first dengan SQLite lokal, barcode, receipt printer; integrasi backend menunggu contract                 | [kopdig-desktop](https://github.com/kopdig/kopdig-desktop)         |
 | Mobile      | Flutter + Dart 3.11                               | Dart       | Layer-first: BLoC, service, screen auth/OTP/POS; scope monitoring PRD belum divalidasi                     | Splash, login, OTP, POS; target portable stock dan report monitoring                                                    | [kopdig-mobile](https://github.com/kopdig/kopdig-mobile)           |
 | Backend     | ElysiaJS + Bun + PostgreSQL + Drizzle ORM         | TypeScript | API dan database schema tersedia; integration/deployment detail tetap ikuti contract dan keputusan terbaru | Auth, catalog, stock, shift, transaction, offline sync, cashbook, reports, export, audit, notification                  | [kopdig-backend](https://github.com/kopdig/kopdig-backend)         |
-| E2E         | Playwright + Bun                                  | TypeScript | Suite Web, Desktop, Flutter-web, dan health API aktif                                                      | 16 kasus Web (Chromium/Firefox/WebKit + mobile viewport), 11 Desktop, 2 Mobile-web, 1 API health; native Flutter opt-in | [kopdig-e2e-testing](https://github.com/kopdig/kopdig-e2e-testing) |
-| Device Hub  | Vite 8 + React 19 + TypeScript                    | TypeScript | Companion portal; hygiene repository belum beres                                                           | Single entry point ke KOPDIG client dan backend health check                                                            | [kopdig-software](https://github.com/kopdig/kopdig-software)       |
+| E2E         | Playwright + Bun                                  | TypeScript | Suite Web, Desktop, Flutter-web, dan health API aktif                                                      | 16 kasus Web (Chromium/Firefox/WebKit + mobile viewport), 11 Desktop, 5 Mobile-web, 1 API health; native Flutter opt-in | [kopdig-e2e-testing](https://github.com/kopdig/kopdig-e2e-testing) |
+| Device Hub  | Vite 8 + React 19 + TypeScript                    | TypeScript | Companion portal; remote belum ada; WIP belum di-commit                                                    | Single entry point ke KOPDIG client dan backend health check                                                            | [kopdig-software](https://github.com/kopdig/kopdig-software)       |
 
 <!-- kopdig-autosync:platform:end -->
 
@@ -274,7 +274,7 @@ Repository terpisah berisi cross-platform Playwright suite. Web, Desktop, Mobile
 | ------- | --------------------------- | ------------------------------------------------------------ |
 | Web     | Chromium / Firefox / WebKit | 16 kasus; mobile viewport; dev/staging smoke Chromium        |
 | Desktop | Chromium bawaan Electron    | 11 kasus; mode dev dan packaged                              |
-| Mobile  | Pixel 7 (Flutter-web)       | 2 `test(` di `src/tests/mobile`; native runner opt-in        |
+| Mobile  | Pixel 7 (Flutter-web)       | 5 `test(` di `src/tests/mobile`; native runner opt-in        |
 | Backend | HTTP                        | 1 `/health` smoke opt-in; full API suite ada di repo backend |
 
 <!-- kopdig-autosync:e2e:end -->
@@ -425,10 +425,10 @@ Web dev dapat berjalan tanpa backend, tetapi handler MSW belum ada. Production m
 
 <!-- kopdig-autosync:ci:start -->
 
-Rancangan organisasi ada di [CI/CD design](https://github.com/kopdig/.github/blob/main/docs/superpowers/specs/2026-11-11-org-cicd-design.md), status **draft**: keputusan review sudah dicatat, tapi sebagian besar prasyarat belum terpenuhi dan workflow organisasi belum dibuat.
+Rancangan organisasi ada di [CI/CD design](https://github.com/kopdig/.github/blob/main/docs/superpowers/specs/2026-11-11-org-cicd-design.md), status **draft**: keputusan review sudah dicatat, tapi sebagian besar prasyarat belum terpenuhi. Workflow sync profil (`sync-profile-readme.yml`) sudah aktif; pipeline rilis organisasi belum disetujui.
 
 - Web: `ci.yml` aktif pada push/PR ke `main` dan `development`; `release.yml` aktif untuk tag `v*` dengan `RELEASE_ENABLED=true`; `deploy.yml` nonaktif (`if: false`) sampai D-025. Branch `staging` bukan pemicu CI saat ini.
-- E2E: `e2e.yml` aktif pada push ke `development`/`staging`/`main`, jadwal nightly, dan `workflow_dispatch`; tidak ada dispatch lintas-repo pada PR.
+- E2E: `e2e.yml` nonaktif (disabled_manually). Saat aktif: push ke `development`/`staging`/`main`, jadwal nightly ke staging, dan `workflow_dispatch`. Saat ini tidak berjalan di GitHub (disabled manual); tidak ada dispatch lintas-repo pada PR.
 - Backend, Desktop, Mobile, Device Hub: belum ada pipeline rilis yang disetujui di rancangan ini.
 - Prasyarat fase 1: VPS + secret deploy, stub `API_ORIGIN` untuk staging, branch protection, dan prosedur migrasi manual backend. Jangan anggap staging/produksi sudah aktif.
 
